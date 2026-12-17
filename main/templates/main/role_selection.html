@@ -1,0 +1,12 @@
+{% extends "main/auth_base.html" %}
+
+{% block title %}Choose Role | Northbridge University Portal{% endblock %}
+{% block hero_title %}Learning today. <em class="login__headline-accent">Leading tomorrow.</em>{% endblock %}
+{% block hero_lead %}Choose your portal to continue.{% endblock %}
+{% block eyebrow %}Northbridge University{% endblock %}
+{% block heading %}Choose your role{% endblock %}
+{% block content %}
+<p class="login-card__help">Select the account type you were given.</p>
+<a class="btn btn--primary btn--block" href="{% url 'student_login' %}">Student</a>
+<a class="btn btn--outline btn--block" href="{% url 'administrator_login' %}">Administrator</a>
+{% endblock %}

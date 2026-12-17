@@ -1,0 +1,24 @@
+{% extends "main/auth_base.html" %}
+
+{% block title %}Student Sign In | Northbridge University Portal{% endblock %}
+{% block hero_title %}Learning today. <em class="login__headline-accent">Leading tomorrow.</em>{% endblock %}
+{% block hero_lead %}Sign in with the temporary password provided for your student account.{% endblock %}
+{% block eyebrow %}Student portal{% endblock %}
+{% block heading %}Student sign in{% endblock %}
+{% block content %}
+<form class="form" method="post">
+  {% csrf_token %}
+  <div class="form__group">
+    <label class="form__label" for="university-id">University ID</label>
+    <input class="form__input" type="text" id="university-id" name="university_id" autocomplete="username" inputmode="numeric" required>
+  </div>
+  <div class="form__group">
+    <label class="form__label" for="password">Password</label>
+    <input class="form__input" type="password" id="password" name="password" autocomplete="current-password" required>
+  </div>
+  {% if error %}<p class="form__error" role="alert">{{ error }}</p>{% endif %}
+  <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+</form>
+<p class="login-card__help"><a class="link" href="{% url 'password_change_request' %}">Forgot Password?</a></p>
+<p class="login-card__help"><a class="link" href="{% url 'role_selection' %}">Choose a different role</a></p>
+{% endblock %}

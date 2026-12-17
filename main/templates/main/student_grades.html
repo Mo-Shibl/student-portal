@@ -1,0 +1,36 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Grades | Northbridge University Portal{% endblock %}
+{% block page_name %}Grades{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <p class="page-eyebrow">Academic record</p>
+    <h1 class="page-title">Grades</h1>
+    <p class="page-desc">Course grades and GPA points use a 4.0 scale and are weighted by credit hours.</p>
+  </div>
+  <section class="table-card" aria-labelledby="grades-title">
+    <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="grades-title">Grades and GPA</h2><p class="panel__desc">All graded courses</p></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col" class="table__head">Course</th><th scope="col" class="table__head">Subject</th><th scope="col" class="table__head">Grade (%)</th><th scope="col" class="table__head">GPA points</th></tr></thead>
+        <tbody>
+          {% for enrollment in enrollments %}
+            <tr class="table__row">
+              <th scope="row" class="table__cell table__cell--strong">{{ enrollment.course.course_code }}</th>
+              <td class="table__cell">{{ enrollment.course.course_name }}</td>
+              <td class="table__cell">{{ enrollment.grade|floatformat:2 }}</td>
+              <td class="table__cell">{{ enrollment.gpa_points|floatformat:2 }}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="table__cell" colspan="4">No grades are available yet.</td></tr>
+          {% endfor %}
+        </tbody>
+        {% if enrollments %}
+          <tfoot><tr><th scope="row" class="table__head" colspan="3">Cumulative GPA (credit-hour weighted)</th><td class="table__head">{{ gpa|floatformat:2 }} / 4.00</td></tr></tfoot>
+        {% endif %}
+      </table>
+    </div>
+  </section>
+</section>
+{% endblock %}

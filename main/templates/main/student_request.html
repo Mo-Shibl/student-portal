@@ -1,0 +1,42 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Submit Request / Complaint | Northbridge University Portal{% endblock %}
+{% block page_name %}Submit Request / Complaint{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <p class="page-eyebrow">Student support</p>
+    <h1 class="page-title">Submit Request / Complaint</h1>
+    <p class="page-desc">Send a request or complaint to Student Affairs for review.</p>
+  </div>
+  {% for message in messages %}<p class="form__success" role="status">{{ message }}</p>{% endfor %}
+  <section class="panel" aria-labelledby="submission-title">
+    <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="submission-title">Submission details</h2><p class="panel__desc">All fields are required.</p></div></div>
+    <form class="form panel__body" method="post">
+      {% csrf_token %}
+      <div class="form__group">
+        <label class="form__label" for="request-type">Type</label>
+        <select class="form__input form__select" id="request-type" name="request_type" required>
+          <option value="" disabled {% if not form_data.request_type %}selected{% endif %}>Select a type</option>
+          {% for value, label in request_types %}
+            <option value="{{ value }}" {% if form_data.request_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form__group">
+        <label class="form__label" for="request-subject">Subject</label>
+        <input class="form__input" type="text" id="request-subject" name="subject" maxlength="200" value="{{ form_data.subject }}" placeholder="Briefly summarize your submission" required>
+      </div>
+      <div class="form__group">
+        <label class="form__label" for="request-details">Details</label>
+        <textarea class="form__input form__textarea" id="request-details" name="details" rows="6" placeholder="Provide the relevant details..." required>{{ form_data.details }}</textarea>
+      </div>
+      {% if error %}<p class="form__error" role="alert">{{ error }}</p>{% endif %}
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">Submit</button>
+        <a class="btn" href="{% url 'student_home' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}

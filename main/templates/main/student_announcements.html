@@ -1,0 +1,30 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Announcements | Northbridge University Portal{% endblock %}
+{% block page_name %}Announcements{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <p class="page-eyebrow">Campus updates</p>
+    <h1 class="page-title">Announcements</h1>
+    <p class="page-desc">The latest academic and university notices, newest first.</p>
+  </div>
+  <ul class="announcement-list">
+    {% for announcement in announcements %}
+      <li class="announcement">
+        <time class="date-box" datetime="{{ announcement.created_at|date:'Y-m-d' }}">
+          <span class="date-box__day">{{ announcement.created_at|date:"j" }}</span>
+          <span class="date-box__month">{{ announcement.created_at|date:"M"|upper }}</span>
+        </time>
+        <article class="announcement__body">
+          <h2 class="announcement__title">{{ announcement.title }}</h2>
+          <p class="announcement__text">{{ announcement.content }}</p>
+          <p class="announcement__date">{{ announcement.created_at|date:"F j, Y" }}</p>
+        </article>
+      </li>
+    {% empty %}
+      <li class="announcement">No announcements have been posted yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

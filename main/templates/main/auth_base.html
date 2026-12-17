@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Northbridge University Portal{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+  <script src="{% static 'js/common.js' %}" defer></script>
+</head>
+<body class="login-page">
+  <div class="login">
+    <section class="login__brand" aria-label="Northbridge University">
+      <a class="brand brand--login" href="{% url 'role_selection' %}">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge University</strong><span class="brand__sub">{% block brand_sub %}Student Portal{% endblock %}</span></span>
+      </a>
+      <div class="login__hero">
+        <p class="login__eyebrow">Northbridge University</p>
+        <h1 class="login__headline">{% block hero_title %}Learning today.{% endblock %}</h1>
+        <p class="login__lead">{% block hero_lead %}Academic excellence without boundaries.{% endblock %}</p>
+      </div>
+      <div class="login__foot">
+        <p class="login__est"><span class="login__est-label">Est.</span> <span class="login__est-year">1964</span></p>
+        <p class="login__motto">Academic excellence without boundaries</p>
+      </div>
+    </section>
+
+    <section class="login__panel" aria-labelledby="page-title">
+      <div class="login-card">
+        <div class="login-card__head">
+          <span class="login-card__icon icon icon-graduation" aria-hidden="true"></span>
+          <div>
+            <p class="login-card__eyebrow">{% block eyebrow %}Northbridge University{% endblock %}</p>
+            <h2 class="login-card__title" id="page-title">{% block heading %}Student Portal{% endblock %}</h2>
+          </div>
+        </div>
+        {% block content %}{% endblock %}
+      </div>
+    </section>
+  </div>
+</body>
+</html>

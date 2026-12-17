@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Sign In | Northbridge University Portal</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/common.js" defer></script>
+</head>
+<body class="login-page">
+  <div class="login" id="view-login" data-view="login">
+    <section class="login__brand" aria-label="Northbridge University">
+      <a class="brand brand--login" href="index.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge University</strong><span class="brand__sub">Student Portal</span></span>
+      </a>
+      <div class="login__hero">
+        <p class="login__eyebrow">Northbridge University</p>
+        <h1 class="login__headline">Learning today. <em class="login__headline-accent">Leading tomorrow.</em></h1>
+        <p class="login__lead">Sign in with the temporary password provided for your student account.</p>
+      </div>
+      <div class="login__foot">
+        <p class="login__est"><span class="login__est-label">Est.</span> <span class="login__est-year">1964</span></p>
+        <p class="login__motto">Academic excellence without boundaries</p>
+      </div>
+    </section>
+
+    <section class="login__panel" aria-labelledby="login-title">
+      <div class="login-card">
+        <div class="login-card__head">
+          <span class="login-card__icon icon icon-graduation" aria-hidden="true"></span>
+          <div>
+            <p class="login-card__eyebrow">Student portal</p>
+            <h2 class="login-card__title" id="login-title">Student sign in</h2>
+          </div>
+        </div>
+        <form class="form" id="student-login-form" action="#" method="post">
+          <div class="form__group">
+            <label class="form__label" for="university-id">University ID</label>
+            <input class="form__input" type="text" id="university-id" name="university_id" autocomplete="username" inputmode="numeric" required>
+          </div>
+          <div class="form__group">
+            <label class="form__label" for="password">Password</label>
+            <input class="form__input" type="password" id="password" name="password" autocomplete="current-password" required>
+          </div>
+          <p class="form__error" id="student-login-error" role="alert" hidden></p>
+          <button class="btn btn--primary btn--block" type="submit" id="sign-in-btn">Sign in</button>
+        </form>
+        <p class="login-card__help"><a class="link" href="/student/password/change/">Forgot Password?</a></p>
+        <p class="login-card__help"><a class="link" href="index.html">Choose a different role</a></p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "main/auth_base.html" %}
+
+{% block title %}Administrator Sign In | Northbridge University Portal{% endblock %}
+{% block brand_sub %}Administrator Portal{% endblock %}
+{% block hero_title %}Administrator <em class="login__headline-accent">portal.</em>{% endblock %}
+{% block hero_lead %}Sign in with the administrator credentials assigned to you.{% endblock %}
+{% block eyebrow %}Administrator portal{% endblock %}
+{% block heading %}Administrator sign in{% endblock %}
+{% block content %}
+<form class="form" method="post">
+  {% csrf_token %}
+  <div class="form__group">
+    <label class="form__label" for="admin-id">Administrator ID</label>
+    <input class="form__input" type="text" id="admin-id" name="admin_id" autocomplete="username" required>
+  </div>
+  <div class="form__group">
+    <label class="form__label" for="admin-password">Password</label>
+    <input class="form__input" type="password" id="admin-password" name="password" autocomplete="current-password" required>
+  </div>
+  {% if error %}<p class="form__error" role="alert">{{ error }}</p>{% endif %}
+  <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+</form>
+<p class="login-card__help">Administrator passwords are managed manually and cannot be changed in the portal.</p>
+<p class="login-card__help"><a class="link" href="{% url 'role_selection' %}">Choose a different role</a></p>
+{% endblock %}
