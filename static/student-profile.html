@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile | Northbridge University Portal</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/student.js" defer></script>
+</head>
+<body class="portal portal--student page-student-profile">
+  <div class="app" id="student-shell">
+    <aside class="sidebar" id="student-sidebar">
+      <a class="brand" href="student-home.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge</strong><span class="brand__sub">University Portal</span></span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Student navigation">
+        <p class="sidebar__label">Student Services</p>
+        <ul class="sidebar__list">
+          <li class="sidebar__item"><a class="nav-link" href="student-home.html" data-nav="student-home"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+          <li class="sidebar__item"><a class="nav-link is-active" href="student-profile.html" data-nav="student-profile" aria-current="page"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-announcements.html" data-nav="student-announcements"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-request.html" data-nav="student-request"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-schedule.html" data-nav="student-schedule"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-grades.html" data-nav="student-grades"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Grades</span></a></li>
+        </ul>
+      </nav>
+      <div class="user-card" id="student-user-card">
+        <span class="user-card__avatar" aria-hidden="true">JM</span>
+        <span class="user-card__info"><strong class="user-card__name">Jordan Mitchell</strong><span class="user-card__meta">ID 202410284</span></span>
+        <a class="user-card__signout" href="login-page.html">Sign out</a>
+      </div>
+    </aside>
+
+    <div class="app__body">
+      <header class="topbar" id="student-navbar">
+        <div class="topbar__title">
+          <p class="topbar__portal">Student Portal</p>
+          <p class="topbar__page" id="student-topbar-page">Profile</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
+        </div>
+      </header>
+
+      <main class="content" id="student-main-content">
+        <section class="view-section" id="view-student-profile" data-view="student-profile" data-title="Profile">
+          <div class="page-head">
+            <p class="page-eyebrow">Student Services</p>
+            <h1 class="page-title">Profile</h1>
+            <p class="page-desc">Review your personal and academic information.</p>
+          </div>
+
+          <section class="profile" aria-label="Profile details">
+            <div class="profile__head">
+              <span class="profile__avatar" aria-hidden="true">JM</span>
+              <div class="profile__identity">
+                <h2 class="profile__name">Jordan Mitchell</h2>
+                <p class="profile__meta">Computer Science · Undergraduate</p>
+              </div>
+              <button type="button" class="btn btn--outline-light" id="edit-profile-btn"><span class="icon icon-edit" aria-hidden="true"></span>Edit Profile</button>
+            </div>
+            <dl class="profile__grid">
+              <div class="profile__item"><dt class="profile__label">Full name</dt><dd class="profile__value" id="profile-name">Jordan Mitchell</dd></div>
+              <div class="profile__item"><dt class="profile__label">Student ID</dt><dd class="profile__value">202410284</dd></div>
+              <div class="profile__item"><dt class="profile__label">Phone</dt><dd class="profile__value" id="profile-phone">+1 (617) 555-0184</dd></div>
+              <div class="profile__item"><dt class="profile__label">GPA</dt><dd class="profile__value profile__value--gpa"><span class="gpa">3.72</span> <span class="gpa-max">/ 4.00</span></dd></div>
+            </dl>
+          </section>
+
+          <dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title">
+            <form class="form" id="edit-profile-form" method="dialog">
+              <h2 class="dialog__title" id="edit-profile-title">Edit profile</h2>
+              <div class="form__group">
+                <label class="form__label" for="edit-name">Full name</label>
+                <input class="form__input" type="text" id="edit-name" name="full_name" value="Jordan Mitchell" required>
+              </div>
+              <div class="form__group">
+                <label class="form__label" for="edit-phone">Phone</label>
+                <input class="form__input" type="tel" id="edit-phone" name="phone" value="+1 (617) 555-0184" required>
+              </div>
+              <div class="form__actions">
+                <button class="btn btn--primary" type="submit" value="save">Save changes</button>
+                <button class="btn btn--outline" type="button" id="edit-profile-cancel">Cancel</button>
+              </div>
+            </form>
+          </dialog>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

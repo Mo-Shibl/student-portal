@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submit Request / Complaint | Northbridge University Portal</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/student.js" defer></script>
+</head>
+<body class="portal portal--student page-student-request">
+  <div class="app" id="student-shell">
+    <aside class="sidebar" id="student-sidebar">
+      <a class="brand" href="student-home.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge</strong><span class="brand__sub">University Portal</span></span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Student navigation">
+        <p class="sidebar__label">Student Services</p>
+        <ul class="sidebar__list">
+          <li class="sidebar__item"><a class="nav-link" href="student-home.html" data-nav="student-home"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-profile.html" data-nav="student-profile"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-announcements.html" data-nav="student-announcements"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
+          <li class="sidebar__item"><a class="nav-link is-active" href="student-request.html" data-nav="student-request" aria-current="page"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-schedule.html" data-nav="student-schedule"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-grades.html" data-nav="student-grades"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Grades</span></a></li>
+        </ul>
+      </nav>
+      <div class="user-card" id="student-user-card">
+        <span class="user-card__avatar" aria-hidden="true">JM</span>
+        <span class="user-card__info"><strong class="user-card__name">Jordan Mitchell</strong><span class="user-card__meta">ID 202410284</span></span>
+        <a class="user-card__signout" href="login-page.html">Sign out</a>
+      </div>
+    </aside>
+
+    <div class="app__body">
+      <header class="topbar" id="student-navbar">
+        <div class="topbar__title">
+          <p class="topbar__portal">Student Portal</p>
+          <p class="topbar__page" id="student-topbar-page">Submit Request / Complaint</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
+        </div>
+      </header>
+
+      <main class="content" id="student-main-content">
+        <section class="view-section" id="view-student-request" data-view="student-request" data-title="Submit Request / Complaint">
+          <div class="page-head">
+            <p class="page-eyebrow">Student support</p>
+            <h1 class="page-title">Submit Request / Complaint</h1>
+            <p class="page-desc">Send a request to Student Affairs for review.</p>
+          </div>
+
+          <section class="panel" aria-labelledby="submission-title">
+            <form class="form" id="request-form" action="student-home.html" method="post" novalidate>
+              <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="submission-title">Submission details</h2><p class="panel__desc">All fields are required.</p></div></div>
+              <div class="panel__body">
+                <div class="form__group">
+                  <label class="form__label" for="request-type">Type</label>
+                  <select class="form__input form__select" id="request-type" name="type" required>
+                    <option value selected disabled>Select a type</option>
+                    <option value="academic">Academic Request</option>
+                    <option value="general">General Request</option>
+                    <option value="complaint">Complaint</option>
+                  </select>
+                </div>
+                <div class="form__group">
+                  <label class="form__label" for="request-subject">Subject</label>
+                  <input class="form__input" type="text" id="request-subject" name="subject" placeholder="Briefly summarize your submission" required>
+                </div>
+                <div class="form__group">
+                  <label class="form__label" for="request-details">Details</label>
+                  <textarea class="form__input form__textarea" id="request-details" name="details" rows="6" placeholder="Provide the relevant details..." required></textarea>
+                </div>
+                <p class="form__error" id="request-error" role="alert"></p>
+                <p class="form__success" id="request-success" role="status" hidden>Your request has been submitted.</p>
+                <div class="form__actions">
+                  <button class="btn btn--primary" type="submit" id="request-submit">Submit</button>
+                  <button class="btn btn--outline" type="reset" id="request-cancel">Cancel</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

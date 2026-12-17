@@ -1,0 +1,1313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Northbridge University Student Portal</title>
+  <style data-stitch-css-vh="7acceed20c3041c5===
+/* Northbridge University Portal */
+:root{--navy:#14284b;--navy2:#22406f;--gold:#c9a227;--bg:#f5f6f8;--card:#fff;--ink:#1b2333;--muted:#5d6779;--line:#dde1e8;--green:#1d7a4c;--red:#b3342d;--amber:#8a5d00;--serif:Georgia,&#39;Times New Roman&#39;,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:15px/1.5 system-ui,-apple-system,&#39;Segoe UI&#39;,sans-serif;background:var(--bg);color:var(--ink)}
+ul,ol{list-style:none}a{color:var(--navy2);text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);line-height:1.25}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:var(--navy);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;color:#fff}.brand__text{display:grid}.brand__name{font-family:var(--serif)}.brand__sub{font-size:12px;opacity:.7}
+.brand__logo,.avatar,.user-card__avatar,.profile__avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:700}
+.brand__logo,.avatar--square{border-radius:8px}
+.sidebar__label{font-size:12px;opacity:.6;padding:0 10px 8px}
+.nav-link{display:flex;gap:10px;align-items:center;color:#d5ddec;padding:10px;border-radius:8px}
+.nav-link:hover,.nav-link.is-active{background:var(--navy2);color:#fff}.nav-link.is-active{box-shadow:inset 3px 0 var(--gold)}
+.user-card{margin-top:auto;display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff26;padding-top:14px}.user-card__info{display:grid;min-width:0}.user-card__meta{font-size:12px;opacity:.7}
+.user-card__signout{margin-left:auto;font-size:12px;color:#d5ddec;padding:5px 9px;border-radius:6px;border:1px solid #ffffff33;white-space:nowrap}
+.user-card__signout:hover{background:var(--navy2);color:#fff}
+.app__body{min-width:0}
+.topbar{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:12px 32px}
+.topbar__portal,.topbar__year-label{font-size:12px;color:var(--muted)}.topbar__page,.topbar__year-value{font-weight:600}.topbar__year{text-align:right}
+.content{max-width:1080px;margin:0 auto;padding:28px 32px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.view-section{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.page-eyebrow,.page-desc,.panel__desc,.stat__label,.stat__note,.list-row__meta,.announcement__date{color:var(--muted);font-size:13px}
+.page-title{font-size:30px}.page-head--split,.services__head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.back-link{display:inline-flex;align-items:center;gap:4px;margin-bottom:10px}
+
+.hero,.profile__head{background:var(--navy);color:#fff;border-radius:14px;padding:30px;border-bottom:4px solid var(--gold)}
+.services__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:14px}
+.service-card,.panel,.table-card,.profile,.stat,.announcement,.selected-request,.screen-states,.wizard .stepper{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.service-card{padding:20px;display:grid;grid-template-columns:1fr auto;gap:10px}.service-card:hover{border-color:var(--gold)}
+.service-card__icon{width:28px;height:28px;color:var(--navy2)}.service-card__number{color:var(--muted)}
+.service-card__title,.service-card__desc,.service-card__link{grid-column:1/-1}.service-card__link{display:flex;align-items:center;gap:4px;font-weight:600}
+
+.btn,.tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn--primary,.tab.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn--danger{background:var(--red);border-color:var(--red);color:#fff}.btn--outline-light{background:none;color:#fff;border-color:#fff6}
+.btn--block{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+.form__group{display:grid;gap:6px;margin-bottom:16px}.form__label{font-weight:600;font-size:14px}
+.form__input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.form__input[aria-invalid=true]{border-color:var(--red)}.form__textarea{resize:vertical}
+.form__row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.form__actions{display:flex;gap:10px;flex-wrap:wrap}
+.form__error,.form__success{padding:10px 12px;border-radius:8px;margin-bottom:14px;background:#fcebea;color:var(--red)}.form__success{background:#e6f4ec;color:var(--green)}
+
+.panel__head{display:flex;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.panel__number{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#eef1f7;font-weight:700;flex:none}
+.panel__body,.panel__foot{padding:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.list-row{border-bottom:1px solid var(--line)}.list-row__label{display:flex;gap:14px;align-items:center;padding:14px 22px;cursor:pointer}
+.list-row__label:hover,.list-row__label:has(:checked),.table__row.is-selected{background:#eef1f7}.list-row__text{display:grid;flex:1}
+.stepper{display:flex;justify-content:space-around;padding:14px;margin-bottom:18px}
+.step{display:flex;gap:8px;align-items:center;color:var(--muted)}.step__circle{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.step.is-active,.step.is-done{color:var(--ink);font-weight:600;cursor:pointer}.step.is-active .step__circle,.step.is-done .step__circle{background:var(--navy);border-color:var(--navy);color:#fff}
+.choice-cards{border:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.choice-card{border:2px solid var(--line);border-radius:10px;padding:18px;display:grid;justify-items:center;gap:8px;cursor:pointer}.choice-card:has(:checked){border-color:var(--navy);background:#eef1f7}
+.result-box{display:flex;gap:40px;background:#eef1f7;border-radius:10px;padding:16px;margin-bottom:16px}.result-box__value{font-size:24px;font-weight:700}.result-box__value--pass{color:var(--green)}.result-box__value--fail{color:var(--red)}
+
+.table-card{overflow:hidden}.table-card__head,.table-card__empty{display:flex;justify-content:space-between;padding:16px 20px}
+.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;text-align:left}
+.table__head,.table__cell{padding:12px 20px;border-bottom:1px solid var(--line);text-align:left}.table__head{background:#eef1f7;font-size:13px}
+.table--selectable .table__row{cursor:pointer}
+.seats--seats,.grade{color:var(--green);font-weight:600}.seats--full{color:var(--red);font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#eef1f7}
+.badge--pending,.badge--new{background:#fff2cc;color:var(--amber)}.badge--approved,.badge--pass{background:#e6f4ec;color:var(--green)}.badge--rejected{background:#fcebea;color:var(--red)}
+.selected-request{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:20px}.selected-request__actions{display:flex;gap:10px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.stat{padding:18px}.stat__value{font:700 32px var(--serif)}
+.announcement-list{display:grid;gap:14px}.announcement{display:flex;gap:18px;padding:18px;align-items:start}.announcement__body{flex:1}
+.date-box{display:grid;text-align:center;min-width:58px;padding:8px;border-radius:8px;background:var(--navy);color:#fff}.date-box__day{font-size:22px;font-weight:700}.date-box__month{font-size:12px}
+.profile{overflow:hidden}.profile__head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:0}.profile__identity{flex:1}
+.profile__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:24px}.profile__label{color:var(--muted);font-size:13px}.profile__value{font-weight:600}
+dialog{margin:auto;width:min(420px,92vw);border:0;border-radius:14px;padding:26px}dialog::backdrop{background:#0b1730a6}
+.modal{text-align:center}.modal .form__actions{justify-content:center;margin-top:18px}.modal__icon{width:36px;height:36px}
+.screen-states{padding:14px 18px}.screen-states__summary{cursor:pointer;font-weight:600}.screen-states__tag{margin-left:10px;font-size:12px;color:var(--muted)}
+.screen-states__list{display:grid;gap:10px;margin-top:12px}.state{display:grid;padding:12px;border:1px dashed var(--line);border-radius:8px}.alert--error{background:#fcebea;color:var(--red)}
+.help-button,.toast{position:fixed;bottom:20px;z-index:20;background:var(--navy);color:#fff}
+.help-button{right:20px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);cursor:pointer}
+.toast{left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:8px;width:max-content;max-width:calc(100% - 140px)}
+
+.login{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.login__brand{background:var(--navy);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.login__headline{font-size:clamp(32px,4vw,52px);margin:12px 0}.login__headline-accent{color:var(--gold)}
+.login__panel{display:grid;place-items:center;padding:30px}.login-card{width:min(400px,100%);display:grid;gap:18px}
+.login-card__head{display:flex;gap:14px;align-items:center}.login-card__icon{width:36px;height:36px}
+.demo-paths{border-top:1px solid var(--line);padding-top:16px}.demo-paths__buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+
+.icon{display:inline-block;width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+@media(max-width:800px){.app,.login{display:block}.sidebar{position:static;height:auto;gap:12px}.sidebar__list{display:flex;overflow-x:auto}.nav-link{white-space:nowrap}.sidebar__label,.user-card{display:none}.content{padding:20px 16px 80px}.topbar{padding:12px 16px}.announcement{flex-wrap:wrap}.search{flex-wrap:wrap}}
+.icon-home{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M3 11l9-8 9 8v10h-6v-6H9v6H3z&#39;/%3E%3C/svg%3E&#34;)}
+.icon-user{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 16-5 16 0&#39;/%3E%3C/svg%3E&#34;)}
+.icon-megaphone{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M3 10v4h4l10 5V5L7 10zM7 14l2 6&#39;/%3E%3C/svg%3E&#34;)}
+.icon-message{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M4 4h16v12H9l-5 4z&#39;/%3E%3C/svg%3E&#34;)}
+.icon-search{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l6 6&#39;/%3E%3C/svg%3E&#34;)}
+.icon-plus{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M12 4v16M4 12h16&#39;/%3E%3C/svg%3E&#34;)}
+.icon-calendar{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M4 5h16v16H4zM4 10h16M8 3v4M16 3v4&#39;/%3E%3C/svg%3E&#34;)}
+.icon-document{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M6 3h9l4 4v14H6zM9 12h7M9 16h7&#39;/%3E%3C/svg%3E&#34;)}
+.icon-clipboard{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M8 4H5v17h14V4h-3M8 3h8v4H8z&#39;/%3E%3C/svg%3E&#34;)}
+.icon-graduation{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M2 9l10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6&#39;/%3E%3C/svg%3E&#34;)}
+.icon-user-check{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M9 4a4 4 0 100 8 4 4 0 000-8zM2 21c0-5 14-5 14 0M15 11l2 2 5-5&#39;/%3E%3C/svg%3E&#34;)}
+.icon-chevron-left{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M15 5l-7 7 7 7&#39;/%3E%3C/svg%3E&#34;)}
+.icon-chevron-right{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M9 5l7 7-7 7&#39;/%3E%3C/svg%3E&#34;)}
+.icon-edit{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M4 20h4L20 8l-4-4L4 16z&#39;/%3E%3C/svg%3E&#34;)}
+.icon-trash{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14&#39;/%3E%3C/svg%3E&#34;)}
+.icon-check{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M4 13l5 5L20 6&#39;/%3E%3C/svg%3E&#34;)}
+.icon-close{--i:url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;black&#39; stroke-width=&#39;2&#39;%3E%3Cpath d=&#39;M6 6l12 12M18 6L6 18&#39;/%3E%3C/svg%3E&#34;)}
+  ">
+/* Northbridge University Portal */
+:root{--navy:#14284b;--navy2:#22406f;--gold:#c9a227;--bg:#f5f6f8;--card:#fff;--ink:#1b2333;--muted:#5d6779;--line:#dde1e8;--green:#1d7a4c;--red:#b3342d;--amber:#8a5d00;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+ul,ol{list-style:none}a{color:var(--navy2);text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);line-height:1.25}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.app{display:grid;grid-template-columns:260px 1fr;min-height:1024px}
+.sidebar{background:var(--navy);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:1024px;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;color:#fff}.brand__text{display:grid}.brand__name{font-family:var(--serif)}.brand__sub{font-size:12px;opacity:.7}
+.brand__logo,.avatar,.user-card__avatar,.profile__avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:700}
+.brand__logo,.avatar--square{border-radius:8px}
+.sidebar__label{font-size:12px;opacity:.6;padding:0 10px 8px}
+.nav-link{display:flex;gap:10px;align-items:center;color:#d5ddec;padding:10px;border-radius:8px}
+.nav-link:hover,.nav-link.is-active{background:var(--navy2);color:#fff}.nav-link.is-active{box-shadow:inset 3px 0 var(--gold)}
+.user-card{margin-top:auto;display:flex;gap:10px;align-items:center;border-top:1px solid #ffffff26;padding-top:14px}.user-card__info{display:grid;min-width:0}.user-card__meta{font-size:12px;opacity:.7}
+.user-card__signout{margin-left:auto;font-size:12px;color:#d5ddec;padding:5px 9px;border-radius:6px;border:1px solid #ffffff33;white-space:nowrap}
+.user-card__signout:hover{background:var(--navy2);color:#fff}
+.app__body{min-width:0}
+.topbar{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:12px 32px}
+.topbar__portal,.topbar__year-label{font-size:12px;color:var(--muted)}.topbar__page,.topbar__year-value{font-weight:600}.topbar__year{text-align:right}
+.content{max-width:1080px;margin:0 auto;padding:28px 32px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.view-section{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.page-eyebrow,.page-desc,.panel__desc,.stat__label,.stat__note,.list-row__meta,.announcement__date{color:var(--muted);font-size:13px}
+.page-title{font-size:30px}.page-head--split,.services__head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.back-link{display:inline-flex;align-items:center;gap:4px;margin-bottom:10px}
+
+.hero,.profile__head{background:var(--navy);color:#fff;border-radius:14px;padding:30px;border-bottom:4px solid var(--gold)}
+.services__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:14px}
+.service-card,.panel,.table-card,.profile,.stat,.announcement,.selected-request,.screen-states,.wizard .stepper{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.service-card{padding:20px;display:grid;grid-template-columns:1fr auto;gap:10px}.service-card:hover{border-color:var(--gold)}
+.service-card__icon{width:28px;height:28px;color:var(--navy2)}.service-card__number{color:var(--muted)}
+.service-card__title,.service-card__desc,.service-card__link{grid-column:1/-1}.service-card__link{display:flex;align-items:center;gap:4px;font-weight:600}
+
+.btn,.tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn--primary,.tab.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn--danger{background:var(--red);border-color:var(--red);color:#fff}.btn--outline-light{background:none;color:#fff;border-color:#fff6}
+.btn--block{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+.form__group{display:grid;gap:6px;margin-bottom:16px}.form__label{font-weight:600;font-size:14px}
+.form__input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.form__input[aria-invalid=true]{border-color:var(--red)}.form__textarea{resize:vertical}
+.form__row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.form__actions{display:flex;gap:10px;flex-wrap:wrap}
+.form__error,.form__success{padding:10px 12px;border-radius:8px;margin-bottom:14px;background:#fcebea;color:var(--red)}.form__success{background:#e6f4ec;color:var(--green)}
+
+.panel__head{display:flex;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.panel__number{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#eef1f7;font-weight:700;flex:none}
+.panel__body,.panel__foot{padding:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.list-row{border-bottom:1px solid var(--line)}.list-row__label{display:flex;gap:14px;align-items:center;padding:14px 22px;cursor:pointer}
+.list-row__label:hover,.list-row__label:has(:checked),.table__row.is-selected{background:#eef1f7}.list-row__text{display:grid;flex:1}
+.stepper{display:flex;justify-content:space-around;padding:14px;margin-bottom:18px}
+.step{display:flex;gap:8px;align-items:center;color:var(--muted)}.step__circle{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.step.is-active,.step.is-done{color:var(--ink);font-weight:600;cursor:pointer}.step.is-active .step__circle,.step.is-done .step__circle{background:var(--navy);border-color:var(--navy);color:#fff}
+.choice-cards{border:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.choice-card{border:2px solid var(--line);border-radius:10px;padding:18px;display:grid;justify-items:center;gap:8px;cursor:pointer}.choice-card:has(:checked){border-color:var(--navy);background:#eef1f7}
+.result-box{display:flex;gap:40px;background:#eef1f7;border-radius:10px;padding:16px;margin-bottom:16px}.result-box__value{font-size:24px;font-weight:700}.result-box__value--pass{color:var(--green)}.result-box__value--fail{color:var(--red)}
+
+.table-card{overflow:hidden}.table-card__head,.table-card__empty{display:flex;justify-content:space-between;padding:16px 20px}
+.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;text-align:left}
+.table__head,.table__cell{padding:12px 20px;border-bottom:1px solid var(--line);text-align:left}.table__head{background:#eef1f7;font-size:13px}
+.table--selectable .table__row{cursor:pointer}
+.seats--seats,.grade{color:var(--green);font-weight:600}.seats--full{color:var(--red);font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#eef1f7}
+.badge--pending,.badge--new{background:#fff2cc;color:var(--amber)}.badge--approved,.badge--pass{background:#e6f4ec;color:var(--green)}.badge--rejected{background:#fcebea;color:var(--red)}
+.selected-request{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:20px}.selected-request__actions{display:flex;gap:10px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.stat{padding:18px}.stat__value{font:700 32px var(--serif)}
+.announcement-list{display:grid;gap:14px}.announcement{display:flex;gap:18px;padding:18px;align-items:start}.announcement__body{flex:1}
+.date-box{display:grid;text-align:center;min-width:58px;padding:8px;border-radius:8px;background:var(--navy);color:#fff}.date-box__day{font-size:22px;font-weight:700}.date-box__month{font-size:12px}
+.profile{overflow:hidden}.profile__head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:0}.profile__identity{flex:1}
+.profile__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:24px}.profile__label{color:var(--muted);font-size:13px}.profile__value{font-weight:600}
+dialog{margin:auto;width:min(420px,92vw);border:0;border-radius:14px;padding:26px}dialog::backdrop{background:#0b1730a6}
+.modal{text-align:center}.modal .form__actions{justify-content:center;margin-top:18px}.modal__icon{width:36px;height:36px}
+.screen-states{padding:14px 18px}.screen-states__summary{cursor:pointer;font-weight:600}.screen-states__tag{margin-left:10px;font-size:12px;color:var(--muted)}
+.screen-states__list{display:grid;gap:10px;margin-top:12px}.state{display:grid;padding:12px;border:1px dashed var(--line);border-radius:8px}.alert--error{background:#fcebea;color:var(--red)}
+.help-button,.toast{position:fixed;bottom:20px;z-index:20;background:var(--navy);color:#fff}
+.help-button{right:20px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);cursor:pointer}
+.toast{left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:8px;width:max-content;max-width:calc(100% - 140px)}
+
+.login{display:grid;grid-template-columns:1.1fr 1fr;min-height:1024px}
+.login__brand{background:var(--navy);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.login__headline{font-size:clamp(32px,4vw,52px);margin:12px 0}.login__headline-accent{color:var(--gold)}
+.login__panel{display:grid;place-items:center;padding:30px}.login-card{width:min(400px,100%);display:grid;gap:18px}
+.login-card__head{display:flex;gap:14px;align-items:center}.login-card__icon{width:36px;height:36px}
+.demo-paths{border-top:1px solid var(--line);padding-top:16px}.demo-paths__buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+
+.icon{display:inline-block;width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+@media(max-width:800px){.app,.login{display:block}.sidebar{position:static;height:auto;gap:12px}.sidebar__list{display:flex;overflow-x:auto}.nav-link{white-space:nowrap}.sidebar__label,.user-card{display:none}.content{padding:20px 16px 80px}.topbar{padding:12px 16px}.announcement{flex-wrap:wrap}.search{flex-wrap:wrap}}
+.icon-home{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 11l9-8 9 8v10h-6v-6H9v6H3z'/%3E%3C/svg%3E")}
+.icon-user{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 16-5 16 0'/%3E%3C/svg%3E")}
+.icon-megaphone{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 10v4h4l10 5V5L7 10zM7 14l2 6'/%3E%3C/svg%3E")}
+.icon-message{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 4h16v12H9l-5 4z'/%3E%3C/svg%3E")}
+.icon-search{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l6 6'/%3E%3C/svg%3E")}
+.icon-plus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E")}
+.icon-calendar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.icon-document{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 3h9l4 4v14H6zM9 12h7M9 16h7'/%3E%3C/svg%3E")}
+.icon-clipboard{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M8 4H5v17h14V4h-3M8 3h8v4H8z'/%3E%3C/svg%3E")}
+.icon-graduation{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 9l10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6'/%3E%3C/svg%3E")}
+.icon-user-check{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M9 4a4 4 0 100 8 4 4 0 000-8zM2 21c0-5 14-5 14 0M15 11l2 2 5-5'/%3E%3C/svg%3E")}
+.icon-chevron-left{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+.icon-chevron-right{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+.icon-edit{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 20h4L20 8l-4-4L4 16z'/%3E%3C/svg%3E")}
+.icon-trash{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'/%3E%3C/svg%3E")}
+.icon-check{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E")}
+.icon-close{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+  </style>
+</head>
+<body class="login-page">
+
+  <!-- ==================== LOGIN VIEW ==================== -->
+  <div class="login" id="view-login" data-view="login">
+    <section class="login__brand" aria-label="Northbridge University">
+      <a class="brand brand--login" href="login.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge University</strong><span class="brand__sub">Student Portal</span></span>
+      </a>
+      <div class="login__hero">
+        <p class="login__eyebrow">Northbridge University</p>
+        <h1 class="login__headline">Learning today. <em class="login__headline-accent">Leading tomorrow.</em></h1>
+        <p class="login__lead">One secure place for students and academic administrators to manage university life.</p>
+      </div>
+      <div class="login__foot">
+        <p class="login__est"><span class="login__est-label">Est.</span> <span class="login__est-year">1964</span></p>
+        <p class="login__motto">Academic excellence without boundaries</p>
+      </div>
+    </section>
+
+    <section class="login__panel" aria-labelledby="login-title">
+      <div class="login-card">
+        <div class="login-card__head">
+          <span class="login-card__icon icon icon-graduation" aria-hidden="true"></span>
+          <div>
+            <p class="login-card__eyebrow">Welcome back</p>
+            <h2 class="login-card__title" id="login-title">Sign in to your portal</h2>
+          </div>
+        </div>
+        <form class="form" id="login-form" action="student-home.html" method="get" novalidate>
+          <div class="form__group">
+            <label class="form__label" for="university-id">University ID</label>
+            <input class="form__input" type="text" id="university-id" name="university_id" value="202410284" autocomplete="username" inputmode="numeric" required>
+          </div>
+          <div class="form__group">
+            <label class="form__label" for="password">Password</label>
+            <input class="form__input" type="password" id="password" name="password" autocomplete="current-password" required>
+          </div>
+          <p class="form__error" id="login-error" role="alert" hidden></p>
+          <button class="btn btn--primary btn--block" type="submit" id="sign-in-btn">Sign in</button>
+        </form>
+        <p class="login-card__help"><a class="link" id="temp-password-link" href="login.html#temporary-password">First time signing in? Use temporary password</a></p>
+        <div class="demo-paths">
+          <p class="demo-paths__label">Demo entry paths</p>
+          <div class="demo-paths__buttons">
+            <a class="btn btn--outline" id="enter-student" href="student-home.html"><span class="icon icon-user" aria-hidden="true"></span>Enter as Student</a>
+            <a class="btn btn--outline" id="enter-admin" href="admin-home.html"><span class="icon icon-clipboard" aria-hidden="true"></span>Enter as Administrator</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== STUDENT PORTAL SHELL ==================== -->
+  <div class="app" id="student-shell" hidden>
+    <aside class="sidebar" id="student-sidebar">
+      <a class="brand" href="student-home.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge</strong><span class="brand__sub">University Portal</span></span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Student navigation">
+        <p class="sidebar__label">Student Services</p>
+        <ul class="sidebar__list">
+          <li class="sidebar__item"><a class="nav-link is-active" href="student-home.html" data-nav="student-home"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-profile.html" data-nav="student-profile"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-announcements.html" data-nav="student-announcements"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-request.html" data-nav="student-request"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-schedule.html" data-nav="student-schedule"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-grades.html" data-nav="student-grades"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Grades</span></a></li>
+        </ul>
+      </nav>
+      <div class="user-card" id="student-user-card">
+        <span class="user-card__avatar" aria-hidden="true">JM</span>
+        <span class="user-card__info"><strong class="user-card__name">Jordan Mitchell</strong><span class="user-card__meta">ID 202410284</span></span>
+        <a class="user-card__signout" href="login.html">Sign out</a>
+      </div>
+    </aside>
+
+    <div class="app__body">
+      <header class="topbar" id="student-navbar">
+        <div class="topbar__title">
+          <p class="topbar__portal">Student Portal</p>
+          <p class="topbar__page" id="student-topbar-page">Home</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
+        </div>
+      </header>
+
+      <main class="content" id="student-main-content">
+        <!-- 1. STUDENT HOME -->
+        <section class="view-section" id="view-student-home" data-view="student-home" data-title="Home">
+          <section class="hero" aria-labelledby="welcome-title">
+            <p class="hero__date"><time datetime="2025-09-15">Monday, September 15</time></p>
+            <h1 class="hero__title" id="welcome-title">Welcome back, Jordan.</h1>
+            <p class="hero__text">Access your academic services and keep your semester on track.</p>
+          </section>
+
+          <section class="services" aria-labelledby="student-services-title">
+            <div class="services__head">
+              <div>
+                <p class="page-eyebrow">Quick access</p>
+                <h2 class="section-title" id="student-services-title">Your services</h2>
+              </div>
+              <p class="services__count">5 services</p>
+            </div>
+            <ul class="services__grid">
+              <li class="service-card">
+                <span class="service-card__icon icon icon-user" aria-hidden="true"></span>
+                <span class="service-card__number">01</span>
+                <h3 class="service-card__title">Profile</h3>
+                <p class="service-card__desc">View and update your contact information</p>
+                <a class="service-card__link" href="student-profile.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-megaphone" aria-hidden="true"></span>
+                <span class="service-card__number">02</span>
+                <h3 class="service-card__title">Announcements</h3>
+                <p class="service-card__desc">Read the latest university updates</p>
+                <a class="service-card__link" href="student-announcements.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-message" aria-hidden="true"></span>
+                <span class="service-card__number">03</span>
+                <h3 class="service-card__title">Submit Request / Complaint</h3>
+                <p class="service-card__desc">Contact the student affairs team</p>
+                <a class="service-card__link" href="student-request.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-calendar" aria-hidden="true"></span>
+                <span class="service-card__number">04</span>
+                <h3 class="service-card__title">Schedule</h3>
+                <p class="service-card__desc">View your weekly class schedule</p>
+                <a class="service-card__link" href="student-schedule.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-document" aria-hidden="true"></span>
+                <span class="service-card__number">05</span>
+                <h3 class="service-card__title">Grades</h3>
+                <p class="service-card__desc">Review your academic performance</p>
+                <a class="service-card__link" href="student-grades.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+            </ul>
+          </section>
+        </section>
+
+        <!-- 2. STUDENT PROFILE -->
+        <section class="view-section" id="view-student-profile" data-view="student-profile" data-title="Profile" hidden>
+          <div class="page-head">
+            <p class="page-eyebrow">Student Services</p>
+            <h1 class="page-title">Profile</h1>
+            <p class="page-desc">Review your personal and academic information.</p>
+          </div>
+
+          <section class="profile" aria-label="Profile details">
+            <div class="profile__head">
+              <span class="profile__avatar" aria-hidden="true">JM</span>
+              <div class="profile__identity">
+                <h2 class="profile__name">Jordan Mitchell</h2>
+                <p class="profile__meta">Computer Science · Undergraduate</p>
+              </div>
+              <button type="button" class="btn btn--outline-light" id="edit-profile-btn"><span class="icon icon-edit" aria-hidden="true"></span>Edit Profile</button>
+            </div>
+            <dl class="profile__grid">
+              <div class="profile__item"><dt class="profile__label">Full name</dt><dd class="profile__value" id="profile-name">Jordan Mitchell</dd></div>
+              <div class="profile__item"><dt class="profile__label">Student ID</dt><dd class="profile__value">202410284</dd></div>
+              <div class="profile__item"><dt class="profile__label">Phone</dt><dd class="profile__value" id="profile-phone">+1 (617) 555-0184</dd></div>
+              <div class="profile__item"><dt class="profile__label">GPA</dt><dd class="profile__value profile__value--gpa"><span class="gpa">3.72</span> <span class="gpa-max">/ 4.00</span></dd></div>
+            </dl>
+          </section>
+
+          <dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title">
+            <form class="form" id="edit-profile-form" method="dialog">
+              <h2 class="dialog__title" id="edit-profile-title">Edit profile</h2>
+              <div class="form__group">
+                <label class="form__label" for="edit-name">Full name</label>
+                <input class="form__input" type="text" id="edit-name" name="full_name" value="Jordan Mitchell" required>
+              </div>
+              <div class="form__group">
+                <label class="form__label" for="edit-phone">Phone</label>
+                <input class="form__input" type="tel" id="edit-phone" name="phone" value="+1 (617) 555-0184" required>
+              </div>
+              <div class="form__actions">
+                <button class="btn btn--primary" type="submit" value="save">Save changes</button>
+                <button class="btn btn--outline" type="button" id="edit-profile-cancel">Cancel</button>
+              </div>
+            </form>
+          </dialog>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 3. STUDENT ANNOUNCEMENTS -->
+        <section class="view-section" id="view-student-announcements" data-view="student-announcements" data-title="Announcements" hidden>
+          <div class="page-head">
+            <a class="back-link" href="student-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+            <p class="page-eyebrow">Campus updates</p>
+            <h1 class="page-title">Announcements</h1>
+            <p class="page-desc">The latest academic and university notices, newest first.</p>
+          </div>
+
+          <ul class="announcement-list" id="student-announcement-list">
+            <li class="announcement">
+              <time class="date-box" datetime="2025-09-15"><span class="date-box__day">15</span><span class="date-box__month">SEP</span></time>
+              <article class="announcement__body">
+                <span class="badge badge--new">New</span>
+                <h2 class="announcement__title">Exam schedule is now available</h2>
+                <p class="announcement__text">Review exam dates and campus locations in the student portal.</p>
+                <p class="announcement__date">September 15, 2025</p>
+              </article>
+            </li>
+            <li class="announcement">
+              <time class="date-box" datetime="2025-09-12"><span class="date-box__day">12</span><span class="date-box__month">SEP</span></time>
+              <article class="announcement__body">
+                <span class="badge badge--category">University</span>
+                <h2 class="announcement__title">Library extended study hours</h2>
+                <p class="announcement__text">The Harper Library will remain open until midnight on weekdays during the midterm assessment period.</p>
+                <p class="announcement__date">September 12, 2025</p>
+              </article>
+            </li>
+            <li class="announcement">
+              <time class="date-box" datetime="2025-09-02"><span class="date-box__day">2</span><span class="date-box__month">SEP</span></time>
+              <article class="announcement__body">
+                <span class="badge badge--category">University</span>
+                <h2 class="announcement__title">Welcome to the 2025–2026 academic year</h2>
+                <p class="announcement__text">We are pleased to welcome our students back to campus. We wish you a focused and rewarding semester.</p>
+                <p class="announcement__date">September 2, 2025</p>
+              </article>
+            </li>
+          </ul>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 4. STUDENT REQUEST -->
+        <section class="view-section" id="view-student-request" data-view="student-request" data-title="Submit Request / Complaint" hidden>
+          <div class="page-head">
+            <p class="page-eyebrow">Student support</p>
+            <h1 class="page-title">Submit Request / Complaint</h1>
+            <p class="page-desc">Send a request to Student Affairs for review.</p>
+          </div>
+
+          <section class="panel" aria-labelledby="submission-title">
+            <form class="form" id="request-form" action="student-home.html" method="post" novalidate>
+              <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="submission-title">Submission details</h2><p class="panel__desc">All fields are required.</p></div></div>
+              <div class="panel__body">
+                <div class="form__group">
+                  <label class="form__label" for="request-type">Type</label>
+                  <select class="form__input form__select" id="request-type" name="type" required>
+                    <option value selected disabled>Select a type</option>
+                    <option value="academic">Academic Request</option>
+                    <option value="general">General Request</option>
+                    <option value="complaint">Complaint</option>
+                  </select>
+                </div>
+                <div class="form__group">
+                  <label class="form__label" for="request-subject">Subject</label>
+                  <input class="form__input" type="text" id="request-subject" name="subject" placeholder="Briefly summarize your submission" required>
+                </div>
+                <div class="form__group">
+                  <label class="form__label" for="request-details">Details</label>
+                  <textarea class="form__input form__textarea" id="request-details" name="details" rows="6" placeholder="Provide the relevant details..." required></textarea>
+                </div>
+                <p class="form__error" id="request-error" role="alert" hidden></p>
+                <p class="form__success" id="request-success" role="status" hidden>Your request has been submitted.</p>
+                <div class="form__actions">
+                  <button class="btn btn--primary" type="submit" id="request-submit">Submit</button>
+                  <button class="btn btn--outline" type="reset" id="request-cancel">Cancel</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 5. STUDENT SCHEDULE -->
+        <section class="view-section" id="view-student-schedule" data-view="student-schedule" data-title="Schedule" hidden>
+          <div class="page-head">
+            <a class="back-link" href="student-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+            <p class="page-eyebrow">Fall 2025</p>
+            <h1 class="page-title">Weekly Schedule</h1>
+            <p class="page-desc">Your enrolled classes for the current semester.</p>
+          </div>
+
+          <section class="table-card" aria-label="Weekly schedule">
+            <div class="table-wrap">
+              <table class="table" id="schedule-table">
+                <thead><tr><th scope="col" class="table__head">Course</th><th scope="col" class="table__head">Day</th><th scope="col" class="table__head">Time</th><th scope="col" class="table__head">Lecture room</th><th scope="col" class="table__head">Instructor</th></tr></thead>
+                <tbody>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">CS101</th><td class="table__cell">Monday</td><td class="table__cell">09:00 – 10:30</td><td class="table__cell">Harrison 204</td><td class="table__cell">Dr. Maya Patel</td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">MATH204</th><td class="table__cell">Tuesday</td><td class="table__cell">11:00 – 12:30</td><td class="table__cell">Newton 118</td><td class="table__cell">Prof. Samuel Reed</td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">ENG112</th><td class="table__cell">Wednesday</td><td class="table__cell">14:00 – 15:30</td><td class="table__cell">Carver 302</td><td class="table__cell">Dr. Elena Brooks</td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">CS101</th><td class="table__cell">Thursday</td><td class="table__cell">09:00 – 10:30</td><td class="table__cell">Harrison 204</td><td class="table__cell">Dr. Maya Patel</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 6. STUDENT GRADES -->
+        <section class="view-section" id="view-student-grades" data-view="student-grades" data-title="Grades" hidden>
+          <div class="page-head">
+            <a class="back-link" href="student-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+            <p class="page-eyebrow">Academic record</p>
+            <h1 class="page-title">Grades</h1>
+            <p class="page-desc">Review your results and cumulative academic record.</p>
+          </div>
+
+          <section class="stats" aria-label="Academic summary">
+            <div class="stat"><p class="stat__label">Cumulative GPA</p><p class="stat__value">3.72</p><p class="stat__note">out of 4.00</p></div>
+            <div class="stat"><p class="stat__label">Credits completed</p><p class="stat__value">42</p><p class="stat__note">credit hours</p></div>
+            <div class="stat"><p class="stat__label">Academic standing</p><p class="stat__value">Good</p><p class="stat__note">Fall 2025</p></div>
+          </section>
+
+          <section class="table-card" aria-labelledby="current-grades-title">
+            <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="current-grades-title">Current grades</h2><p class="panel__desc">Fall semester · 2025</p></div></div>
+            <div class="table-wrap">
+              <table class="table" id="current-grades-table">
+                <thead><tr><th scope="col" class="table__head">Course</th><th scope="col" class="table__head">Title</th><th scope="col" class="table__head">Grade</th><th scope="col" class="table__head">Result</th></tr></thead>
+                <tbody>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">CS101</th><td class="table__cell">Introduction to Computer Science</td><td class="table__cell grade">A-</td><td class="table__cell"><span class="badge badge--pass">Pass</span></td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">MATH204</th><td class="table__cell">Discrete Mathematics</td><td class="table__cell grade">B+</td><td class="table__cell"><span class="badge badge--pass">Pass</span></td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">ENG112</th><td class="table__cell">Academic Writing</td><td class="table__cell grade">A</td><td class="table__cell"><span class="badge badge--pass">Pass</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PORTAL SHELL ==================== -->
+  <div class="app" id="admin-shell" hidden>
+    <aside class="sidebar" id="admin-sidebar">
+      <a class="brand" href="admin-home.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge</strong><span class="brand__sub">University Portal</span></span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Administration navigation">
+        <p class="sidebar__label">Administration</p>
+        <ul class="sidebar__list">
+          <li class="sidebar__item"><a class="nav-link is-active" href="admin-home.html" data-nav="admin-home"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="admin-requests.html" data-nav="admin-requests"><span class="icon icon-clipboard" aria-hidden="true"></span><span class="nav-link__text">Student Requests</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="admin-announcements.html" data-nav="admin-announcements"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Manage Announcements</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="admin-courses.html" data-nav="admin-courses"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Manage Courses</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="admin-grades.html" data-nav="admin-grades"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Manage Grades</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="admin-attendance.html" data-nav="admin-attendance"><span class="icon icon-user-check" aria-hidden="true"></span><span class="nav-link__text">Manage Attendance</span></a></li>
+        </ul>
+      </nav>
+      <div class="user-card" id="admin-user-card">
+        <span class="user-card__avatar" aria-hidden="true">AD</span>
+        <span class="user-card__info"><strong class="user-card__name">Amelia Davis</strong><span class="user-card__meta">Academic Administrator</span></span>
+        <a class="user-card__signout" href="login.html">Sign out</a>
+      </div>
+    </aside>
+
+    <div class="app__body">
+      <header class="topbar" id="admin-navbar">
+        <div class="topbar__title">
+          <p class="topbar__portal">Administrator Portal</p>
+          <p class="topbar__page" id="admin-topbar-page">Home</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
+        </div>
+      </header>
+
+      <main class="content" id="admin-main-content">
+        <!-- 1. ADMIN HOME -->
+        <section class="view-section" id="view-admin-home" data-view="admin-home" data-title="Home">
+          <section class="hero" aria-labelledby="admin-welcome-title">
+            <p class="hero__date">Administration workspace</p>
+            <h1 class="hero__title" id="admin-welcome-title">Welcome back, Amelia.</h1>
+            <p class="hero__text">Manage core academic services from one focused workspace.</p>
+          </section>
+
+          <section class="services" aria-labelledby="admin-services-title">
+            <div class="services__head">
+              <div>
+                <p class="page-eyebrow">Quick access</p>
+                <h2 class="section-title" id="admin-services-title">Your services</h2>
+              </div>
+              <p class="services__count">5 services</p>
+            </div>
+            <ul class="services__grid">
+              <li class="service-card">
+                <span class="service-card__icon icon icon-clipboard" aria-hidden="true"></span>
+                <span class="service-card__number">01</span>
+                <h3 class="service-card__title">Student Requests</h3>
+                <p class="service-card__desc">Review and resolve student submissions</p>
+                <a class="service-card__link" href="admin-requests.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-megaphone" aria-hidden="true"></span>
+                <span class="service-card__number">02</span>
+                <h3 class="service-card__title">Manage Announcements</h3>
+                <p class="service-card__desc">Publish and maintain campus updates</p>
+                <a class="service-card__link" href="admin-announcements.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-graduation" aria-hidden="true"></span>
+                <span class="service-card__number">03</span>
+                <h3 class="service-card__title">Manage Courses</h3>
+                <p class="service-card__desc">Add, edit, or remove courses</p>
+                <a class="service-card__link" href="admin-courses.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-document" aria-hidden="true"></span>
+                <span class="service-card__number">04</span>
+                <h3 class="service-card__title">Manage Grades</h3>
+                <p class="service-card__desc">Update student grades and results</p>
+                <a class="service-card__link" href="admin-grades.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+              <li class="service-card">
+                <span class="service-card__icon icon icon-user-check" aria-hidden="true"></span>
+                <span class="service-card__number">05</span>
+                <h3 class="service-card__title">Manage Attendance</h3>
+                <p class="service-card__desc">Record course attendance</p>
+                <a class="service-card__link" href="admin-attendance.html">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a>
+              </li>
+            </ul>
+          </section>
+        </section>
+
+        <!-- 2. ADMIN REQUESTS -->
+        <section class="view-section" id="view-admin-requests" data-view="admin-requests" data-title="Student Requests" hidden>
+          <div class="page-head">
+            <p class="page-eyebrow">Administration</p>
+            <h1 class="page-title">Student Requests</h1>
+            <p class="page-desc">Review pending submissions and their current status.</p>
+          </div>
+
+          <section class="table-card" aria-label="Student requests">
+            <div class="table-wrap">
+              <table class="table table--selectable" id="requests-table">
+                <thead><tr><th scope="col" class="table__head">Student</th><th scope="col" class="table__head">Type</th><th scope="col" class="table__head">Subject</th><th scope="col" class="table__head">Status</th></tr></thead>
+                <tbody>
+                  <tr class="table__row is-selected" data-request-id="1" tabindex="0"><th scope="row" class="table__cell table__cell--strong">Jordan Mitchell</th><td class="table__cell">Academic Request</td><td class="table__cell">Course overload approval</td><td class="table__cell"><span class="badge badge--pending">Pending</span></td></tr>
+                  <tr class="table__row" data-request-id="2" tabindex="0"><th scope="row" class="table__cell table__cell--strong">Sophia Chen</th><td class="table__cell">General Request</td><td class="table__cell">Enrollment letter</td><td class="table__cell"><span class="badge badge--approved">Approved</span></td></tr>
+                  <tr class="table__row" data-request-id="3" tabindex="0"><th scope="row" class="table__cell table__cell--strong">Noah Williams</th><td class="table__cell">Complaint</td><td class="table__cell">Laboratory access</td><td class="table__cell"><span class="badge badge--rejected">Rejected</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="selected-request" id="selected-request" aria-labelledby="selected-title">
+            <div class="selected-request__info">
+              <p class="selected-request__eyebrow">Selected request</p>
+              <h2 class="selected-request__title" id="selected-title">Course overload approval</h2>
+              <p class="selected-request__meta">Jordan Mitchell · Submitted <time datetime="2025-09-14">September 14, 2025</time></p>
+            </div>
+            <div class="selected-request__actions">
+              <button type="button" class="btn btn--primary" id="approve-btn"><span class="icon icon-check" aria-hidden="true"></span>Approve</button>
+              <button type="button" class="btn btn--danger" id="reject-btn">Reject</button>
+            </div>
+          </section>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 3. ADMIN ANNOUNCEMENTS -->
+        <section class="view-section" id="view-admin-announcements" data-view="admin-announcements" data-title="Manage Announcements" hidden>
+          <div class="page-head page-head--split">
+            <div>
+              <a class="back-link" href="admin-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+              <p class="page-eyebrow">Administration</p>
+              <h1 class="page-title">Manage Announcements</h1>
+              <p class="page-desc">Create and maintain notices for the university community.</p>
+            </div>
+            <button type="button" class="btn btn--primary" id="add-announcement-btn"><span class="icon icon-plus" aria-hidden="true"></span>Add Announcement</button>
+          </div>
+
+          <section class="panel" id="announcement-editor" aria-labelledby="announcement-editor-title" hidden>
+            <form class="form" id="announcement-form" novalidate>
+              <div class="panel__head"><span class="panel__number" id="announcement-editor-badge">E</span><div><h2 class="panel__title" id="announcement-editor-title">Edit Announcement</h2><p class="panel__desc">Publish clear and concise information.</p></div></div>
+              <div class="panel__body">
+                <input type="hidden" id="announcement-id" name="id" value>
+                <div class="form__group">
+                  <label class="form__label" for="announcement-title">Title</label>
+                  <input class="form__input" type="text" id="announcement-title" name="title" value="Exam schedule is now available" required>
+                </div>
+                <div class="form__group">
+                  <label class="form__label" for="announcement-content">Content</label>
+                  <textarea class="form__input form__textarea" id="announcement-content" name="content" rows="6" required>Review exam dates and campus locations in the student portal.</textarea>
+                </div>
+                <div class="form__actions">
+                  <button class="btn btn--primary" type="submit" id="announcement-save">Save</button>
+                  <button class="btn btn--outline" type="button" id="announcement-cancel">Cancel</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <ul class="announcement-list" id="admin-announcement-list">
+            <li class="announcement announcement--admin" data-announcement-id="1">
+              <time class="date-box" datetime="2025-09-15"><span class="date-box__day">15</span><span class="date-box__month">SEP</span></time>
+              <div class="announcement__body"><h2 class="announcement__title">Exam schedule is now available</h2><p class="announcement__text">Review exam dates and campus locations in the student portal.</p><p class="announcement__date">September 15, 2025</p></div>
+              <button type="button" class="btn btn--outline btn-edit-announcement"><span class="icon icon-edit" aria-hidden="true"></span>Edit</button>
+            </li>
+            <li class="announcement announcement--admin" data-announcement-id="2">
+              <time class="date-box" datetime="2025-09-12"><span class="date-box__day">12</span><span class="date-box__month">SEP</span></time>
+              <div class="announcement__body"><h2 class="announcement__title">Library extended study hours</h2><p class="announcement__text">The Harper Library will remain open until midnight on weekdays.</p><p class="announcement__date">September 12, 2025</p></div>
+              <button type="button" class="btn btn--outline btn-edit-announcement"><span class="icon icon-edit" aria-hidden="true"></span>Edit</button>
+            </li>
+          </ul>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 4. ADMIN COURSES -->
+        <section class="view-section" id="view-admin-courses" data-view="admin-courses" data-title="Manage Courses" hidden>
+          <div class="page-head">
+            <a class="back-link" href="admin-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+            <p class="page-eyebrow">Administration</p>
+            <h1 class="page-title">Manage Courses</h1>
+            <p class="page-desc">Add, edit, or remove courses from the catalog.</p>
+          </div>
+
+          <div class="tabs tabs--three" role="tablist" aria-label="Course action">
+            <button type="button" class="tab is-active" role="tab" id="tab-add" aria-selected="true" aria-controls="panel-add" data-tab="add"><span class="icon icon-plus" aria-hidden="true"></span>Add Course</button>
+            <button type="button" class="tab" role="tab" id="tab-edit" aria-selected="false" aria-controls="panel-edit" data-tab="edit"><span class="icon icon-edit" aria-hidden="true"></span>Edit Course</button>
+            <button type="button" class="tab" role="tab" id="tab-delete" aria-selected="false" aria-controls="panel-delete" data-tab="delete"><span class="icon icon-trash" aria-hidden="true"></span>Delete Course</button>
+          </div>
+
+          <section class="panel tab-panel" id="panel-add" role="tabpanel" aria-labelledby="tab-add">
+            <form class="form" id="add-course-form" novalidate>
+              <div class="panel__head"><span class="panel__number">+</span><div><h2 class="panel__title">Add a new course</h2><p class="panel__desc">Complete all course details.</p></div></div>
+              <div class="panel__body">
+                <div class="form__row">
+                  <div class="form__group"><label class="form__label" for="add-code">Course code</label><input class="form__input" type="text" id="add-code" name="course_code" placeholder="e.g. CS305" required></div>
+                  <div class="form__group"><label class="form__label" for="add-name">Course name</label><input class="form__input" type="text" id="add-name" name="course_name" placeholder="Course name" required></div>
+                </div>
+                <div class="form__row">
+                  <div class="form__group"><label class="form__label" for="add-credits">Credit hours</label><input class="form__input" type="number" id="add-credits" name="credit_hours" min="1" max="6" placeholder="3" required></div>
+                  <div class="form__group"><label class="form__label" for="add-prereq">Prerequisites</label><input class="form__input" type="text" id="add-prereq" name="prerequisites" placeholder="e.g. CS101, MATH101"></div>
+                </div>
+                <div class="form__row">
+                  <div class="form__group"><label class="form__label" for="add-capacity">Capacity</label><input class="form__input" type="number" id="add-capacity" name="capacity" min="1" placeholder="e.g. 30" required></div>
+                </div>
+                <div class="form__actions"><button class="btn btn--primary" type="submit">Add course</button><button class="btn btn--outline" type="reset">Cancel</button></div>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel tab-panel" id="panel-edit" role="tabpanel" aria-labelledby="tab-edit" hidden>
+            <form class="form" id="edit-course-form" novalidate>
+              <div class="panel__head"><span class="panel__number">✎</span><div><h2 class="panel__title">Edit a course</h2><p class="panel__desc">Select a course and update its details.</p></div></div>
+              <div class="panel__body">
+                <div class="form__group"><label class="form__label" for="edit-select">Course</label><select class="form__input form__select" id="edit-select" name="course" required><option value selected disabled>Select a course</option><option value="CS101">CS101 – Introduction to Computer Science</option><option value="MATH204">MATH204 – Discrete Mathematics</option><option value="ENG112">ENG112 – Academic Writing</option><option value="CS220">CS220 – Data Structures</option></select></div>
+                <div class="form__row">
+                  <div class="form__group"><label class="form__label" for="edit-code">Course code</label><input class="form__input" type="text" id="edit-code" name="course_code" placeholder="e.g. CS305" required></div>
+                  <div class="form__group"><label class="form__label" for="edit-name">Course name</label><input class="form__input" type="text" id="edit-name" name="course_name" placeholder="Course name" required></div>
+                </div>
+                <div class="form__row">
+                  <div class="form__group"><label class="form__label" for="edit-credits">Credit hours</label><input class="form__input" type="number" id="edit-credits" name="credit_hours" min="1" max="6" placeholder="3" required></div>
+                  <div class="form__group"><label class="form__label" for="edit-prereq">Prerequisites</label><input class="form__input" type="text" id="edit-prereq" name="prerequisites" placeholder="e.g. CS101, MATH101"></div>
+                </div>
+                <div class="form__row">
+                  <div class="form__group"><label class="form__label" for="edit-capacity">Capacity</label><input class="form__input" type="number" id="edit-capacity" name="capacity" min="1" placeholder="e.g. 30" required></div>
+                </div>
+                <div class="form__actions"><button class="btn btn--primary" type="submit">Save changes</button><button class="btn btn--outline" type="reset">Cancel</button></div>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel tab-panel" id="panel-delete" role="tabpanel" aria-labelledby="tab-delete" hidden>
+            <form class="form" id="delete-course-form" novalidate>
+              <div class="panel__head"><span class="panel__number">×</span><div><h2 class="panel__title">Delete a course</h2><p class="panel__desc">Select the course to remove from the catalog.</p></div></div>
+              <div class="panel__body">
+                <div class="form__group"><label class="form__label" for="delete-select">Course</label><select class="form__input form__select" id="delete-select" name="course" required><option value selected disabled>Select a course</option><option value="CS101">CS101 – Introduction to Computer Science</option><option value="MATH204">MATH204 – Discrete Mathematics</option><option value="ENG112">ENG112 – Academic Writing</option><option value="CS220">CS220 – Data Structures</option></select></div>
+                <div class="form__actions"><button class="btn btn--danger" type="submit">Delete course</button><button class="btn btn--outline" type="reset">Cancel</button></div>
+              </div>
+            </form>
+          </section>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 5. ADMIN GRADES -->
+        <section class="view-section" id="view-admin-grades" data-view="admin-grades" data-title="Manage Grades" hidden>
+          <div class="page-head">
+            <p class="page-eyebrow">Administration</p>
+            <h1 class="page-title">Manage Grades</h1>
+            <p class="page-desc">Select a student and course to update a grade.</p>
+          </div>
+
+          <form class="wizard" id="grades-form" novalidate>
+            <ol class="stepper" aria-label="Progress">
+              <li class="step is-active" aria-current="step" data-step="1"><span class="step__circle">1</span><span class="step__label">Student</span></li>
+              <li class="step" data-step="2"><span class="step__circle">2</span><span class="step__label">Course</span></li>
+              <li class="step" data-step="3"><span class="step__circle">3</span><span class="step__label">Grade</span></li>
+            </ol>
+
+            <section class="panel wizard__step is-active" data-step="1">
+              <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title">Select a student</h2><p class="panel__desc">Choose from the active student list.</p></div></div>
+              <ul class="list">
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="student" value="202410284" required><span class="avatar" aria-hidden="true">JM</span><span class="list-row__text"><strong class="list-row__title">Jordan Mitchell</strong><span class="list-row__meta">Student ID 202410284</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="student" value="202410311" required><span class="avatar" aria-hidden="true">SC</span><span class="list-row__text"><strong class="list-row__title">Sophia Chen</strong><span class="list-row__meta">Student ID 202410311</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="student" value="202410327" required><span class="avatar" aria-hidden="true">NW</span><span class="list-row__text"><strong class="list-row__title">Noah Williams</strong><span class="list-row__meta">Student ID 202410327</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+              </ul>
+            </section>
+
+            <section class="panel wizard__step" data-step="2" hidden>
+              <div class="panel__head"><span class="panel__number">02</span><div><h2 class="panel__title">Select a registered course</h2><p class="panel__desc"><span class="selected-student-text">Jordan Mitchell · 202410284</span></p></div></div>
+              <ul class="list">
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="course" value="CS101" required><span class="avatar avatar--square" aria-hidden="true">CS</span><span class="list-row__text"><strong class="list-row__title">CS101</strong><span class="list-row__meta">Introduction to Computer Science</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="course" value="MATH204" required><span class="avatar avatar--square" aria-hidden="true">MA</span><span class="list-row__text"><strong class="list-row__title">MATH204</strong><span class="list-row__meta">Discrete Mathematics</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="course" value="ENG112" required><span class="avatar avatar--square" aria-hidden="true">EN</span><span class="list-row__text"><strong class="list-row__title">ENG112</strong><span class="list-row__meta">Academic Writing</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+              </ul>
+            </section>
+
+            <section class="panel wizard__step" data-step="3" hidden>
+              <div class="panel__head"><span class="panel__number">03</span><div><h2 class="panel__title">Update grade</h2><p class="panel__desc"><span class="selected-summary-text">Jordan Mitchell · CS101</span></p></div></div>
+              <div class="panel__body">
+                <div class="form__group"><label class="form__label" for="grade-select">Grade</label>
+                  <select class="form__input form__select" id="grade-select" name="grade" required>
+                    <option>A</option><option selected>A-</option><option>B+</option><option>B</option><option>B-</option>
+                    <option>C+</option><option>C</option><option>D</option><option>F</option>
+                  </select>
+                </div>
+                <dl class="result-box" id="grade-result">
+                  <div class="result-box__item"><dt class="result-box__label">Updated result</dt><dd class="result-box__value result-box__value--pass" id="updated-result">Pass</dd></div>
+                  <div class="result-box__item"><dt class="result-box__label">Updated GPA</dt><dd class="result-box__value" id="updated-gpa">3.74</dd></div>
+                </dl>
+                <p class="form__success" id="grades-success" role="status" hidden>Saved successfully.</p>
+                <div class="form__actions"><button class="btn btn--primary" type="submit" id="grades-save">Save</button><button class="btn btn--outline" type="button" id="grades-cancel">Cancel</button></div>
+              </div>
+            </section>
+          </form>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- 6. ADMIN ATTENDANCE -->
+        <section class="view-section" id="view-admin-attendance" data-view="admin-attendance" data-title="Manage Attendance" hidden>
+          <div class="page-head">
+            <p class="page-eyebrow">Administration</p>
+            <h1 class="page-title">Manage Attendance</h1>
+            <p class="page-desc">Record attendance for a student’s registered course.</p>
+          </div>
+
+          <form class="wizard" id="attendance-form" novalidate>
+            <ol class="stepper" aria-label="Progress">
+              <li class="step is-active" aria-current="step" data-step="1"><span class="step__circle">1</span><span class="step__label">Student</span></li>
+              <li class="step" data-step="2"><span class="step__circle">2</span><span class="step__label">Course</span></li>
+              <li class="step" data-step="3"><span class="step__circle">3</span><span class="step__label">Status</span></li>
+            </ol>
+
+            <section class="panel wizard__step is-active" data-step="1">
+              <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title">Select a student</h2><p class="panel__desc">Complete this step to continue.</p></div></div>
+              <ul class="list">
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="student" value="202410284" required><span class="avatar" aria-hidden="true">JM</span><span class="list-row__text"><strong class="list-row__title">Jordan Mitchell</strong><span class="list-row__meta">Student ID 202410284</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="student" value="202410311" required><span class="avatar" aria-hidden="true">SC</span><span class="list-row__text"><strong class="list-row__title">Sophia Chen</strong><span class="list-row__meta">Student ID 202410311</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="student" value="202410327" required><span class="avatar" aria-hidden="true">NW</span><span class="list-row__text"><strong class="list-row__title">Noah Williams</strong><span class="list-row__meta">Student ID 202410327</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+              </ul>
+            </section>
+
+            <section class="panel wizard__step" data-step="2" hidden>
+              <div class="panel__head"><span class="panel__number">02</span><div><h2 class="panel__title">Select a registered course</h2><p class="panel__desc"><span class="selected-student-text">Jordan Mitchell · 202410284</span></p></div></div>
+              <ul class="list">
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="course" value="CS101" required><span class="avatar avatar--square" aria-hidden="true">CS</span><span class="list-row__text"><strong class="list-row__title">CS101</strong><span class="list-row__meta">Introduction to Computer Science</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="course" value="MATH204" required><span class="avatar avatar--square" aria-hidden="true">MA</span><span class="list-row__text"><strong class="list-row__title">MATH204</strong><span class="list-row__meta">Discrete Mathematics</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+                <li class="list-row"><label class="list-row__label"><input class="list-row__input" type="radio" name="course" value="ENG112" required><span class="avatar avatar--square" aria-hidden="true">EN</span><span class="list-row__text"><strong class="list-row__title">ENG112</strong><span class="list-row__meta">Academic Writing</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></label></li>
+              </ul>
+            </section>
+
+            <section class="panel wizard__step" data-step="3" hidden>
+              <div class="panel__head"><span class="panel__number">03</span><div><h2 class="panel__title">Attendance status</h2><p class="panel__desc"><span class="selected-summary-text">Jordan Mitchell · CS101 · <time datetime="2025-09-15">September 15, 2025</time></span></p></div></div>
+              <div class="panel__body">
+                <fieldset class="choice-cards" id="attendance-status">
+                  <legend class="visually-hidden">Attendance status</legend>
+                  <label class="choice-card"><input class="choice-card__input" type="radio" name="status" value="present" checked required><span class="choice-card__icon icon icon-check" aria-hidden="true"></span><span class="choice-card__label">Present</span></label>
+                  <label class="choice-card"><input class="choice-card__input" type="radio" name="status" value="absent"><span class="choice-card__icon icon icon-close" aria-hidden="true"></span><span class="choice-card__label">Absent</span></label>
+                </fieldset>
+                <p class="form__success" id="attendance-success" role="status" hidden>Saved successfully.</p>
+                <div class="form__actions"><button class="btn btn--primary" type="submit" id="attendance-save">Save</button><button class="btn btn--outline" type="button" id="attendance-cancel">Cancel</button></div>
+              </div>
+            </section>
+          </form>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <button type="button" class="help-button" id="help-button" aria-label="Help">?</button>
+
+  <script>
+// Northbridge University Portal - unified front-end behaviour
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const on = (el, type, fn) => el && el.addEventListener(type, fn);
+
+function toast(message) {
+  $('.toast')?.remove();
+  const t = Object.assign(document.createElement('p'), { className: 'toast', textContent: message });
+  t.setAttribute('role', 'status');
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// Marks empty or invalid fields; returns true when the form is complete
+function valid(form) {
+  const bad = $$('input, select, textarea', form).filter(f => !f.checkValidity() || (f.required && !f.value.trim()));
+  $$('[aria-invalid]', form).forEach(f => f.removeAttribute('aria-invalid'));
+  bad.forEach(f => f.setAttribute('aria-invalid', 'true'));
+  if (bad.length) { bad[0].focus(); toast('Please complete the highlighted fields.'); }
+  return !bad.length;
+}
+
+// Unified SPA router for all 15 merged views
+function navigateTo(viewId) {
+  const loginView = $('#view-login');
+  const studentShell = $('#student-shell');
+  const adminShell = $('#admin-shell');
+
+  if (viewId === 'login') {
+    loginView.hidden = false;
+    studentShell.hidden = true;
+    adminShell.hidden = true;
+    document.body.className = 'login-page';
+    document.title = 'Sign in | Northbridge University Student Portal';
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  const isAdmin = viewId.startsWith('admin-');
+  const shell = isAdmin ? adminShell : studentShell;
+  const otherShell = isAdmin ? studentShell : adminShell;
+
+  loginView.hidden = true;
+  otherShell.hidden = true;
+  shell.hidden = false;
+
+  const targetSection = $(`#view-${viewId}`);
+  if (!targetSection) return;
+
+  $$('.view-section', shell).forEach(sec => { sec.hidden = sec !== targetSection; });
+  $$('.nav-link', shell).forEach(link => {
+    const active = link.dataset.nav === viewId;
+    link.classList.toggle('is-active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+
+  const pageTitle = targetSection.dataset.title || 'Home';
+  const topbarPage = isAdmin ? $('#admin-topbar-page') : $('#student-topbar-page');
+  if (topbarPage) topbarPage.textContent = pageTitle;
+
+  document.body.className = `portal portal--${isAdmin ? 'admin' : 'student'} page-${viewId}`;
+  document.title = `${pageTitle} | Northbridge University Portal`;
+  window.scrollTo(0, 0);
+}
+
+// Intercept internal .html links to switch views seamlessly
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href$=".html"]');
+  if (!link) return;
+  e.preventDefault();
+  const viewId = link.getAttribute('href').replace('.html', '');
+  navigateTo(viewId);
+});
+
+on($('#help-button'), 'click', () => toast('Need help? Contact Student Affairs.'));
+
+// Login
+on($('#login-form'), 'submit', e => {
+  e.preventDefault();
+  const error = $('#login-error');
+  error.hidden = !!($('#university-id').value.trim() && $('#password').value);
+  error.textContent = 'Enter your University ID and password.';
+  if (error.hidden) navigateTo('student-home');
+});
+on($('#temp-password-link'), 'click', e => {
+  e.preventDefault();
+  $('#password').focus();
+  toast('Enter the temporary password you were given.');
+});
+
+// Scoped tab controls
+$$('.tabs').forEach(tabGroup => {
+  const scope = tabGroup.closest('.view-section');
+  $$('.tab', tabGroup).forEach(tab => on(tab, 'click', () => $$('.tab', tabGroup).forEach(t => {
+    const active = t === tab;
+    t.classList.toggle('is-active', active);
+    t.setAttribute('aria-selected', active);
+    $('#panel-' + t.dataset.tab, scope).hidden = !active;
+  })));
+});
+
+// Profile (syncs name to sidebar & home welcome)
+const profileDialog = $('#edit-profile-dialog');
+on($('#edit-profile-btn'), 'click', () => profileDialog.showModal());
+on($('#edit-profile-cancel'), 'click', () => profileDialog.close());
+on($('#edit-profile-form'), 'submit', () => {
+  const name = $('#edit-name').value.trim();
+  if (!name) return;
+  $('#profile-name').textContent = $('.profile__name').textContent = name;
+  $('#profile-phone').textContent = $('#edit-phone').value.trim();
+  $('#student-user-card .user-card__name').textContent = name;
+  $('#welcome-title').textContent = `Welcome back, ${name.split(/\s+/)[0]}.`;
+  toast('Profile updated.');
+});
+
+// Student request (adds new Pending row to Admin Requests)
+const requestForm = $('#request-form');
+on(requestForm, 'submit', e => {
+  e.preventDefault();
+  if (!valid(requestForm)) return;
+  const typeText = $('#request-type').selectedOptions[0].text;
+  const subjectText = $('#request-subject').value.trim();
+  const studentName = $('#student-user-card .user-card__name').textContent;
+  const tbody = $('#requests-table tbody');
+  const nextId = String(tbody.rows.length + 1);
+  const tr = document.createElement('tr');
+  tr.className = 'table__row';
+  tr.dataset.requestId = nextId;
+  tr.tabIndex = 0;
+  tr.innerHTML = `<th scope="row" class="table__cell table__cell--strong">${studentName}</th><td class="table__cell">${typeText}</td><td class="table__cell">${subjectText}</td><td class="table__cell"><span class="badge badge--pending">Pending</span></td>`;
+  on(tr, 'click', () => selectRequest(tr));
+  on(tr, 'keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectRequest(tr); } });
+  tbody.prepend(tr);
+  selectRequest(tr);
+  requestForm.reset();
+  $('#request-success').hidden = false;
+  toast('Request submitted to Student Affairs.');
+});
+
+// Admin requests
+function selectRequest(row) {
+  $$('#requests-table tbody tr').forEach(r => r.classList.toggle('is-selected', r === row));
+  $('#selected-title').textContent = row.cells[2].textContent;
+  const dates = { 1: 'September 14, 2025' };
+  const dateLabel = dates[row.dataset.requestId] || 'Today';
+  $('.selected-request__meta').textContent = `${row.cells[0].textContent} · Submitted ${dateLabel}`;
+}
+$$('#requests-table tbody tr').forEach(row => {
+  on(row, 'click', () => selectRequest(row));
+  on(row, 'keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRequest(row); } });
+});
+[['#approve-btn', 'Approved'], ['#reject-btn', 'Rejected']].forEach(([id, status]) => on($(id), 'click', () => {
+  const badge = $('#requests-table .is-selected .badge');
+  if (!badge) return;
+  badge.textContent = status;
+  badge.className = `badge badge--${status.toLowerCase()}`;
+  toast(`Request ${status.toLowerCase()}.`);
+}));
+
+// Admin announcements (syncs to Student Announcements)
+const editor = $('#announcement-editor');
+let currentAnnouncement = null;
+function syncAnnouncementsToStudent() {
+  const studentList = $('#student-announcement-list');
+  studentList.innerHTML = '';
+  $$('#admin-announcement-list > li').forEach((item, idx) => {
+    const clone = document.createElement('li');
+    clone.className = 'announcement';
+    const day = $('.date-box__day', item).textContent;
+    const month = $('.date-box__month', item).textContent;
+    const dt = $('.date-box', item).getAttribute('datetime') || '';
+    const title = $('.announcement__title', item).textContent;
+    const text = $('.announcement__text', item).textContent;
+    const date = $('.announcement__date', item).textContent;
+    const badge = idx === 0 ? '<span class="badge badge--new">New</span>' : '<span class="badge badge--category">University</span>';
+    clone.innerHTML = `<time class="date-box" datetime="${dt}"><span class="date-box__day">${day}</span><span class="date-box__month">${month}</span></time><article class="announcement__body">${badge}<h2 class="announcement__title">${title}</h2><p class="announcement__text">${text}</p><p class="announcement__date">${date}</p></article>`;
+    studentList.append(clone);
+  });
+}
+function openEditor(item) {
+  currentAnnouncement = item;
+  $('#announcement-editor-title').textContent = item ? 'Edit Announcement' : 'Add Announcement';
+  $('#announcement-editor-badge').textContent = item ? 'E' : '+';
+  $('#announcement-title').value = item ? $('.announcement__title', item).textContent : '';
+  $('#announcement-content').value = item ? $('.announcement__text', item).textContent : '';
+  editor.hidden = false;
+  $('#announcement-title').focus();
+}
+on($('#add-announcement-btn'), 'click', () => openEditor(null));
+on($('#announcement-cancel'), 'click', () => editor.hidden = true);
+on($('#admin-announcement-list'), 'click', e => {
+  const button = e.target.closest('.btn-edit-announcement');
+  if (button) openEditor(button.closest('li'));
+});
+on($('#announcement-form'), 'submit', e => {
+  e.preventDefault();
+  if (!valid(e.target)) return;
+  const list = $('#admin-announcement-list');
+  if (!currentAnnouncement) {
+    const now = new Date();
+    currentAnnouncement = list.firstElementChild.cloneNode(true);
+    $('.date-box__day', currentAnnouncement).textContent = now.getDate();
+    $('.date-box__month', currentAnnouncement).textContent = now.toLocaleString('en', { month: 'short' }).toUpperCase();
+    $('.date-box', currentAnnouncement).dateTime = now.toLocaleDateString('en-CA');
+    $('.announcement__date', currentAnnouncement).textContent = now.toLocaleDateString('en-US', { dateStyle: 'long' });
+    list.prepend(currentAnnouncement);
+  }
+  $('.announcement__title', currentAnnouncement).textContent = $('#announcement-title').value.trim();
+  $('.announcement__text', currentAnnouncement).textContent = $('#announcement-content').value.trim();
+  editor.hidden = true;
+  syncAnnouncementsToStudent();
+  toast('Announcement saved.');
+});
+
+// Admin course catalog
+$$('#add-course-form, #edit-course-form, #delete-course-form').forEach(form => on(form, 'submit', e => {
+  e.preventDefault();
+  if (!valid(form)) return;
+  const selects = $$('#edit-select, #delete-select');
+  if (form.id === 'add-course-form') {
+    const code = $('#add-code').value.trim().toUpperCase();
+    const name = $('#add-name').value.trim();
+    const credits = $('#add-credits').value.trim();
+    const capacity = $('#add-capacity').value.trim();
+    selects.forEach(s => s.add(new Option(`${code} – ${name}`, code)));
+    const tr = document.createElement('tr');
+    tr.className = 'table__row';
+    tr.dataset.course = code;
+    tr.innerHTML = `<th scope="row" class="table__cell table__cell--strong">${code}</th><td class="table__cell">${name}</td><td class="table__cell">${credits}</td><td class="table__cell seats seats--seats">${capacity} seats</td>`;
+    $('#course-table tbody').append(tr);
+    toast(`${code} added.`);
+  } else {
+    const code = $('select', form).value;
+    if (form.id === 'delete-course-form') {
+      if (!e.submitter.dataset.sure) { e.submitter.dataset.sure = 1; e.submitter.textContent = `Confirm delete ${code}`; return; }
+      selects.forEach(s => $(`option[value="${CSS.escape(code)}"]`, s)?.remove());
+      $(`#course-table tbody tr[data-course="${CSS.escape(code)}"]`)?.remove();
+      toast(`${code} deleted.`);
+    } else {
+      const newName = $('#edit-name').value.trim();
+      const newCredits = $('#edit-credits').value.trim();
+      const row = $(`#course-table tbody tr[data-course="${CSS.escape(code)}"]`);
+      if (row) { row.cells[1].textContent = newName; row.cells[2].textContent = newCredits; }
+      toast(`Changes to ${code} saved.`);
+    }
+  }
+  form.reset();
+}));
+const deleteForm = $('#delete-course-form');
+const resetDelete = () => { const b = $('[type=submit]', deleteForm); delete b.dataset.sure; b.textContent = 'Delete course'; };
+on(deleteForm, 'reset', resetDelete);
+on(deleteForm, 'change', resetDelete);
+on($('#edit-select'), 'change', e => {
+  const [code, name] = e.target.selectedOptions[0].text.split(' – ');
+  $('#edit-code').value = code;
+  $('#edit-name').value = name;
+  $('#edit-credits').value = { CS101: 3, MATH204: 3, ENG112: 2, CS220: 4 }[code] || '3';
+});
+
+// Grades and attendance wizards (scoped per wizard instance + syncs to Student Grades)
+$$('.wizard').forEach(wizard => {
+  let step = 1;
+  const show = n => {
+    step = n;
+    $$('.wizard__step', wizard).forEach(s => { s.hidden = +s.dataset.step !== n; s.classList.toggle('is-active', !s.hidden); });
+    $$('.step', wizard).forEach(s => {
+      const i = +s.dataset.step;
+      s.classList.toggle('is-active', i === n);
+      s.classList.toggle('is-done', i < n);
+      i === n ? s.setAttribute('aria-current', 'step') : s.removeAttribute('aria-current');
+    });
+  };
+  const picked = name => $(`input[name=${name}]:checked`, wizard);
+  const summary = () => {
+    const student = picked('student'), course = picked('course');
+    if (!student) return;
+    const name = $('.list-row__title', student.parentElement).textContent;
+    $('.selected-student-text', wizard).textContent = `${name} · ${student.value}`;
+    if (course) $('.selected-summary-text', wizard).textContent = `${name} · ${course.value}` + (wizard.id === 'attendance-form' ? ' · September 15, 2025' : '');
+  };
+  $$('.list-row__input', wizard).forEach(input => on(input, 'click', () => { summary(); show(step + 1); }));
+  $$('.step', wizard).forEach(s => on(s, 'click', () => { if (+s.dataset.step < step) show(+s.dataset.step); }));
+  on($('#grade-select', wizard), 'change', e => {
+    const points = { A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, D: 1, F: 0 }[e.target.value];
+    const result = $('#updated-result', wizard);
+    result.textContent = points ? 'Pass' : 'Fail';
+    result.className = `result-box__value result-box__value--${points ? 'pass' : 'fail'}`;
+    $('#updated-gpa', wizard).textContent = (3.74 + (points - 3.7) * 3 / 42).toFixed(2);
+  });
+  on(wizard, 'submit', e => {
+    e.preventDefault();
+    $('.form__success', wizard).hidden = false;
+    if (wizard.id === 'grades-form') {
+      const student = picked('student'), course = picked('course');
+      const grade = $('#grade-select', wizard).value;
+      const isPass = grade !== 'F';
+      if (student?.value === '202410284' && course) {
+        $$('#current-grades-table tbody tr').forEach(r => {
+          if (r.cells[0].textContent === course.value) {
+            r.cells[2].textContent = grade;
+            r.cells[3].innerHTML = `<span class="badge badge--${isPass ? 'pass' : 'rejected'}">${isPass ? 'Pass' : 'Fail'}</span>`;
+          }
+        });
+        const newGpa = $('#updated-gpa', wizard).textContent;
+        $('.gpa').textContent = newGpa;
+        $('#view-student-grades .stat__value').textContent = newGpa;
+      }
+      toast('Grade updated.');
+    } else {
+      const status = picked('status')?.value || 'present';
+      toast(`Attendance marked as ${status}.`);
+    }
+  });
+  on(wizard, 'change', () => $('.form__success', wizard).hidden = true);
+  $$('#grades-cancel, #attendance-cancel', wizard).forEach(b => on(b, 'click', () => { wizard.reset(); $('.form__success', wizard).hidden = true; show(1); }));
+});
+  </script>
+
+
+</body></html>

@@ -1,5 +1,5 @@
 (function () {
-  const { $, $$, on, toast, valid, readState, writeState } = window.Portal;
+  const { $, on, toast, valid, readState, writeState } = window.Portal;
 
   const savedProfile = readState('profile');
   if (savedProfile) {
@@ -27,14 +27,6 @@
         const passed = grade !== 'F';
         row.cells[3].innerHTML = `<span class="badge badge--${passed ? 'pass' : 'rejected'}">${passed ? 'Pass' : 'Fail'}</span>`;
       });
-      const transcript = $('#transcript-table');
-      if (transcript) {
-        [...transcript.tBodies[0].rows].forEach(row => {
-          if (row.cells[1].textContent !== courseCode) return;
-          row.cells[3].textContent = grade;
-          row.cells[4].innerHTML = `<span class="badge badge--${grade === 'F' ? 'rejected' : 'pass'}">${grade === 'F' ? 'Fail' : 'Pass'}</span>`;
-        });
-      }
     });
     const savedGpa = savedGrades['202410284:gpa'];
     if (savedGpa) {
@@ -99,112 +91,6 @@
     if (userName) userName.textContent = name;
     if (welcomeTitle) welcomeTitle.textContent = `Welcome back, ${name.split(/\s+/)[0]}.`;
     toast('Profile updated.');
-  });
-
-  // Helper: build radio list row for Register/Drop
-  function makeCourseRadioRow(name, code, title, credits) {
-    const li = document.createElement('li');
-    li.className = 'list-row';
-    li.innerHTML = `<label class="list-row__label"><input class="list-row__input" type="radio" name="${name}" value="${code}" required><span class="list-row__text"><strong class="list-row__title">${code}</strong><span class="list-row__meta">${title} &middot; ${credits} credit hours</span></span></label>`;
-    return li;
-  }
-
-  const courseChanges = readState('courses') || {};
-  const registerList = $('#register-form .list');
-  if (registerList) {
-    Object.entries(courseChanges).forEach(([code, course]) => {
-      const input = $(`#register-form input[value="${CSS.escape(code)}"]`);
-      if (course.deleted) {
-        input?.closest('li')?.remove();
-      } else if (input) {
-        const title = $('.list-row__title', input.closest('li'));
-        const meta = $('.list-row__meta', input.closest('li'));
-        if (title) title.textContent = code;
-        if (meta && course.name) meta.textContent = `${course.name} · ${course.credits} credit hours`;
-      } else {
-        registerList.append(makeCourseRadioRow('register_course', code, course.name, course.credits));
-      }
-    });
-  }
-
-  const enrollmentChanges = readState('enrollmentChanges') || {};
-  const dropList = $('#drop-form .list');
-  if (dropList) {
-    Object.entries(enrollmentChanges).forEach(([code, isRegistered]) => {
-      const input = $(`#drop-form input[value="${CSS.escape(code)}"]`);
-      if (!isRegistered) {
-        input?.closest('li')?.remove();
-      } else if (!input) {
-        const course = courseChanges[code] || {};
-        dropList.append(makeCourseRadioRow('drop_course', code, course.name || code, course.credits || '3'));
-      }
-    });
-  }
-
-  const scheduleBody = $('#schedule-table tbody');
-  if (scheduleBody) {
-    Object.entries(enrollmentChanges).forEach(([code, isRegistered]) => {
-      const rows = [...scheduleBody.rows].filter(item => item.cells[0].textContent === code);
-      if (!isRegistered) {
-        rows.forEach(row => row.remove());
-      } else if (!rows.length) {
-        const newRow = document.createElement('tr');
-        newRow.className = 'table__row';
-        newRow.innerHTML = `<th scope="row" class="table__cell table__cell--strong">${code}</th><td class="table__cell">Friday</td><td class="table__cell">10:00 – 11:30</td><td class="table__cell">Science 105</td><td class="table__cell">Dr. Alex Morgan</td>`;
-        scheduleBody.append(newRow);
-      }
-    });
-  }
-
-  // Register / drop (updates Drop list, Schedule table, and Course seats)
-  const confirmDialog = $('#confirmation-dialog');
-  let pending;
-  ['register', 'drop'].forEach(action => {
-    const form = $(`#${action}-form`);
-    on(form, 'change', () => $(`#${action}-continue`).disabled = false);
-    on(form, 'submit', e => {
-      e.preventDefault();
-      const course = new FormData(form).get(`${action}_course`);
-      if (!course) return;
-      pending = { action, course, form };
-      $('#confirmation-title').textContent = `${action === 'drop' ? 'Drop' : 'Register'} this course?`;
-      $('#confirmation-course').textContent = course;
-      $('#confirmation-icon').className = `modal__icon icon icon-${action === 'drop' ? 'trash' : 'plus'}`;
-      confirmDialog.showModal();
-    });
-  });
-  on($('#confirm-cancel'), 'click', () => confirmDialog.close());
-  on($('#confirm-btn'), 'click', () => {
-    if (!pending) return;
-    confirmDialog.close();
-    const { action, course, form } = pending;
-    const updatedEnrollments = readState('enrollmentChanges') || {};
-    updatedEnrollments[course] = action === 'register';
-    writeState('enrollmentChanges', updatedEnrollments);
-    const courseRow = $(`#course-table tbody tr[data-course="${CSS.escape(course)}"]`);
-    const courseTitle = courseRow ? courseRow.cells[1].textContent : courseChanges[course]?.name || course;
-    const courseCredits = courseRow ? courseRow.cells[2].textContent : courseChanges[course]?.credits || '3';
-
-    if (action === 'register') {
-      const dropList = $('#drop-form .list');
-      if (dropList && !$(`#drop-form input[value="${CSS.escape(course)}"]`)) {
-        dropList.append(makeCourseRadioRow('drop_course', course, courseTitle, courseCredits));
-      }
-      const schedBody = $('#schedule-table tbody');
-      if (schedBody && !$$('#schedule-table tbody tr').some(r => r.cells[0].textContent === course)) {
-        const tr = document.createElement('tr');
-        tr.className = 'table__row';
-        tr.innerHTML = `<th scope="row" class="table__cell table__cell--strong">${course}</th><td class="table__cell">Friday</td><td class="table__cell">10:00 &ndash; 11:30</td><td class="table__cell">Science 105</td><td class="table__cell">Dr. Alex Morgan</td>`;
-        schedBody.append(tr);
-      }
-    } else {
-      $(`#drop-form input[value="${CSS.escape(course)}"]`)?.closest('li')?.remove();
-      $$('#schedule-table tbody tr').forEach(r => { if (r.cells[0].textContent === course) r.remove(); });
-    }
-
-    toast(`${course} ${action === 'drop' ? 'dropped' : 'registered'}.`);
-    form.reset();
-    $(`#${action}-continue`).disabled = true;
   });
 
   // Student request (adds new Pending row to Admin Requests)

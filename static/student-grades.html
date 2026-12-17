@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grades | Northbridge University Portal</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/student.js" defer></script>
+</head>
+<body class="portal portal--student page-student-grades">
+  <div class="app" id="student-shell">
+    <aside class="sidebar" id="student-sidebar">
+      <a class="brand" href="student-home.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge</strong><span class="brand__sub">University Portal</span></span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Student navigation">
+        <p class="sidebar__label">Student Services</p>
+        <ul class="sidebar__list">
+          <li class="sidebar__item"><a class="nav-link" href="student-home.html" data-nav="student-home"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-profile.html" data-nav="student-profile"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-announcements.html" data-nav="student-announcements"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-request.html" data-nav="student-request"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-schedule.html" data-nav="student-schedule"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
+          <li class="sidebar__item"><a class="nav-link is-active" href="student-grades.html" data-nav="student-grades" aria-current="page"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Grades</span></a></li>
+        </ul>
+      </nav>
+      <div class="user-card" id="student-user-card">
+        <span class="user-card__avatar" aria-hidden="true">JM</span>
+        <span class="user-card__info"><strong class="user-card__name">Jordan Mitchell</strong><span class="user-card__meta">ID 202410284</span></span>
+        <a class="user-card__signout" href="login-page.html">Sign out</a>
+      </div>
+    </aside>
+
+    <div class="app__body">
+      <header class="topbar" id="student-navbar">
+        <div class="topbar__title">
+          <p class="topbar__portal">Student Portal</p>
+          <p class="topbar__page" id="student-topbar-page">Grades</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
+        </div>
+      </header>
+
+      <main class="content" id="student-main-content">
+        <section class="view-section" id="view-student-grades" data-view="student-grades" data-title="Grades">
+          <div class="page-head">
+            <a class="back-link" href="student-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+            <p class="page-eyebrow">Academic record</p>
+            <h1 class="page-title">Grades</h1>
+            <p class="page-desc">Review your results and cumulative academic record.</p>
+          </div>
+
+          <section class="stats" aria-label="Academic summary">
+            <div class="stat"><p class="stat__label">Cumulative GPA</p><p class="stat__value">3.72</p><p class="stat__note">out of 4.00</p></div>
+            <div class="stat"><p class="stat__label">Credits completed</p><p class="stat__value">42</p><p class="stat__note">credit hours</p></div>
+            <div class="stat"><p class="stat__label">Academic standing</p><p class="stat__value">Good</p><p class="stat__note">Fall 2025</p></div>
+          </section>
+
+          <section class="table-card" aria-labelledby="current-grades-title">
+            <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="current-grades-title">Current grades</h2><p class="panel__desc">Fall semester · 2025</p></div></div>
+            <div class="table-wrap">
+              <table class="table" id="current-grades-table">
+                <thead><tr><th scope="col" class="table__head">Course</th><th scope="col" class="table__head">Title</th><th scope="col" class="table__head">Grade</th><th scope="col" class="table__head">Result</th></tr></thead>
+                <tbody>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">CS101</th><td class="table__cell">Introduction to Computer Science</td><td class="table__cell grade">A-</td><td class="table__cell"><span class="badge badge--pass">Pass</span></td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">MATH204</th><td class="table__cell">Discrete Mathematics</td><td class="table__cell grade">B+</td><td class="table__cell"><span class="badge badge--pass">Pass</span></td></tr>
+                  <tr class="table__row"><th scope="row" class="table__cell table__cell--strong">ENG112</th><td class="table__cell">Academic Writing</td><td class="table__cell grade">A</td><td class="table__cell"><span class="badge badge--pass">Pass</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

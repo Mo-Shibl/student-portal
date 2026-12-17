@@ -76,7 +76,7 @@ window.Portal = (function () {
     });
   }
 
-  // Scoped Tabs (Register/Drop & Admin Courses)
+  // Scoped tab controls
   $$('.tabs').forEach(tabGroup => {
     const scope = tabGroup.closest('.view-section');
     $$('.tab', tabGroup).forEach(tab => on(tab, 'click', () => $$('.tab', tabGroup).forEach(t => {

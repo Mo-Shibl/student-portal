@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Announcements | Northbridge University Portal</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/student.js" defer></script>
+</head>
+<body class="portal portal--student page-student-announcements">
+  <div class="app" id="student-shell">
+    <aside class="sidebar" id="student-sidebar">
+      <a class="brand" href="student-home.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge</strong><span class="brand__sub">University Portal</span></span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Student navigation">
+        <p class="sidebar__label">Student Services</p>
+        <ul class="sidebar__list">
+          <li class="sidebar__item"><a class="nav-link" href="student-home.html" data-nav="student-home"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-profile.html" data-nav="student-profile"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+          <li class="sidebar__item"><a class="nav-link is-active" href="student-announcements.html" data-nav="student-announcements" aria-current="page"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-request.html" data-nav="student-request"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-schedule.html" data-nav="student-schedule"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
+          <li class="sidebar__item"><a class="nav-link" href="student-grades.html" data-nav="student-grades"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Grades</span></a></li>
+        </ul>
+      </nav>
+      <div class="user-card" id="student-user-card">
+        <span class="user-card__avatar" aria-hidden="true">JM</span>
+        <span class="user-card__info"><strong class="user-card__name">Jordan Mitchell</strong><span class="user-card__meta">ID 202410284</span></span>
+        <a class="user-card__signout" href="login-page.html">Sign out</a>
+      </div>
+    </aside>
+
+    <div class="app__body">
+      <header class="topbar" id="student-navbar">
+        <div class="topbar__title">
+          <p class="topbar__portal">Student Portal</p>
+          <p class="topbar__page" id="student-topbar-page">Announcements</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
+        </div>
+      </header>
+
+      <main class="content" id="student-main-content">
+        <section class="view-section" id="view-student-announcements" data-view="student-announcements" data-title="Announcements">
+          <div class="page-head">
+            <a class="back-link" href="student-home.html"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+            <p class="page-eyebrow">Campus updates</p>
+            <h1 class="page-title">Announcements</h1>
+            <p class="page-desc">The latest academic and university notices, newest first.</p>
+          </div>
+
+          <ul class="announcement-list" id="student-announcement-list">
+            <li class="announcement">
+              <time class="date-box" datetime="2025-09-15"><span class="date-box__day">15</span><span class="date-box__month">SEP</span></time>
+              <article class="announcement__body">
+                <span class="badge badge--new">New</span>
+                <h2 class="announcement__title">Exam schedule is now available</h2>
+                <p class="announcement__text">Review exam dates and campus locations in the student portal.</p>
+                <p class="announcement__date">September 15, 2025</p>
+              </article>
+            </li>
+            <li class="announcement">
+              <time class="date-box" datetime="2025-09-12"><span class="date-box__day">12</span><span class="date-box__month">SEP</span></time>
+              <article class="announcement__body">
+                <span class="badge badge--category">University</span>
+                <h2 class="announcement__title">Library extended study hours</h2>
+                <p class="announcement__text">The Harper Library will remain open until midnight on weekdays during the midterm assessment period.</p>
+                <p class="announcement__date">September 12, 2025</p>
+              </article>
+            </li>
+            <li class="announcement">
+              <time class="date-box" datetime="2025-09-02"><span class="date-box__day">2</span><span class="date-box__month">SEP</span></time>
+              <article class="announcement__body">
+                <span class="badge badge--category">University</span>
+                <h2 class="announcement__title">Welcome to the 2025–2026 academic year</h2>
+                <p class="announcement__text">We are pleased to welcome our students back to campus. We wish you a focused and rewarding semester.</p>
+                <p class="announcement__date">September 2, 2025</p>
+              </article>
+            </li>
+          </ul>
+
+          <details class="screen-states">
+            <summary class="screen-states__summary"><span class="screen-states__label">View screen states</span><span class="screen-states__tag">Required variants</span></summary>
+            <ul class="screen-states__list">
+              <li class="state state--loading" data-state="loading"><strong class="state__name">Loading</strong><span class="state__text">Loading data. Please wait.</span></li>
+              <li class="state state--empty" data-state="empty"><strong class="state__name">Empty</strong><span class="state__text">Nothing to show yet.</span></li>
+              <li class="state state--error" data-state="error"><strong class="state__name">Error</strong><span class="state__text">Something went wrong. Try again.</span></li>
+            </ul>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

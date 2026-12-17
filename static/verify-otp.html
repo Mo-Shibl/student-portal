@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify OTP | Northbridge University Portal</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/common.js" defer></script>
+</head>
+<body class="login-page">
+  <div class="login" id="view-verify-otp" data-view="verify-otp">
+    <section class="login__brand" aria-label="Northbridge University">
+      <a class="brand brand--login" href="index.html">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span class="brand__text"><strong class="brand__name">Northbridge University</strong><span class="brand__sub">Student Portal</span></span>
+      </a>
+      <div class="login__hero">
+        <p class="login__eyebrow">Student account</p>
+        <h1 class="login__headline">Check your <em class="login__headline-accent">email.</em></h1>
+        <p class="login__lead">Enter the one-time password sent to your university email address.</p>
+      </div>
+      <div class="login__foot">
+        <p class="login__est"><span class="login__est-label">Est.</span> <span class="login__est-year">1964</span></p>
+        <p class="login__motto">Academic excellence without boundaries</p>
+      </div>
+    </section>
+
+    <section class="login__panel" aria-labelledby="verify-otp-title">
+      <div class="login-card">
+        <div class="login-card__head">
+          <span class="login-card__icon icon icon-graduation" aria-hidden="true"></span>
+          <div>
+            <p class="login-card__eyebrow">Account recovery</p>
+            <h2 class="login-card__title" id="verify-otp-title">Verify your OTP</h2>
+          </div>
+        </div>
+        <form class="form" id="verify-otp-form" action="#" method="post">
+          <div class="form__group">
+            <label class="form__label" for="otp">One-time password</label>
+            <input class="form__input" type="text" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" required>
+          </div>
+          <p class="form__error" id="otp-error" role="alert" hidden></p>
+          <button class="btn btn--primary btn--block" type="submit" id="verify-otp-btn">Verify code</button>
+        </form>
+        <p class="login-card__help"><a class="link" href="forgot-password.html">Back to student ID</a></p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

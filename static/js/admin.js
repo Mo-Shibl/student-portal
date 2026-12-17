@@ -138,7 +138,7 @@
     toast('Announcement saved.');
   });
 
-  // Admin courses (syncs with Student Browse & Register)
+  // Admin course catalog
   const savedCourses = readState('courses') || {};
   $$('#edit-select, #delete-select').forEach(select => {
     Object.entries(savedCourses).forEach(([code, course]) => {
@@ -174,9 +174,7 @@
       tr.dataset.course = code;
       tr.innerHTML = `<th scope="row" class="table__cell table__cell--strong">${code}</th><td class="table__cell">${name}</td><td class="table__cell">${credits}</td><td class="table__cell seats seats--seats">${capacity} seats</td>`;
       const courseTable = $('#course-table tbody');
-      const registerList = $('#register-form .list');
       if (courseTable) courseTable.append(tr);
-      if (registerList) registerList.append(makeCourseRadioRow('register_course', code, name, credits));
       toast(`${code} added.`);
     } else {
       const code = $('select', form).value;
@@ -187,7 +185,6 @@
         writeState('courses', courseUpdates);
         selects.forEach(s => $(`option[value="${CSS.escape(code)}"]`, s)?.remove());
         $(`#course-table tbody tr[data-course="${CSS.escape(code)}"]`)?.remove();
-        $(`#register-form input[value="${CSS.escape(code)}"]`)?.closest('li')?.remove();
         toast(`${code} deleted.`);
       } else {
         const newName = $('#edit-name').value.trim();
