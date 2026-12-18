@@ -1,0 +1,23 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Student Created | Northbridge University Portal{% endblock %}
+{% block page_name %}Student Created{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <p class="page-eyebrow">Administration</p>
+    <h1 class="page-title">Student account created</h1>
+    <p class="page-desc">{{ student.full_name }} (ID {{ student.user_id }}) can now sign in on the Student portal.</p>
+  </div>
+  <section class="panel">
+    <div class="panel__body">
+      <p class="form__success" role="status">Temporary password (shown only once): <strong><code>{{ password }}</code></strong></p>
+      <p class="form__help">Give this password to the student securely. They will be required to choose a new password at their first sign in. University email: {{ student.email }}.</p>
+      <div class="form__actions">
+        <a class="btn btn--primary" href="{% url 'admin_student_edit' student.user_id %}">Register courses</a>
+        <a class="btn btn--outline" href="{% url 'admin_students' %}">Back to students</a>
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

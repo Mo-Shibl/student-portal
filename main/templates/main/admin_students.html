@@ -1,0 +1,43 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Manage Student Accounts | Northbridge University Portal{% endblock %}
+{% block page_name %}Manage Student Accounts{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head page-head--split">
+    <div>
+      <a class="back-link" href="{% url 'administrator_home' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+      <p class="page-eyebrow">Administration</p>
+      <h1 class="page-title">Manage Student Accounts</h1>
+      <p class="page-desc">Create student accounts and edit student information used across the portal.</p>
+    </div>
+    <a class="btn btn--primary" href="{% url 'admin_student_add' %}"><span class="icon icon-plus" aria-hidden="true"></span>Add Student</a>
+  </div>
+  <form method="get" class="form" style="margin-bottom:1rem">
+    <div class="form__group"><label class="form__label" for="student-search">Search students</label><input class="form__input" type="search" id="student-search" name="q" value="{{ query }}" placeholder="Name or student ID"></div>
+    <button class="btn btn--outline" type="submit">Search</button>
+  </form>
+  <section class="table-card" aria-label="Students">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col" class="table__head">ID</th><th scope="col" class="table__head">Name</th><th scope="col" class="table__head">Email</th><th scope="col" class="table__head">Year</th><th scope="col" class="table__head">Phone</th><th scope="col" class="table__head">Account</th><th scope="col" class="table__head"></th></tr></thead>
+        <tbody>
+          {% for student in students %}
+            <tr class="table__row">
+              <th scope="row" class="table__cell table__cell--strong">{{ student.user_id }}</th>
+              <td class="table__cell">{{ student.full_name }}</td>
+              <td class="table__cell">{{ student.email }}</td>
+              <td class="table__cell">{% if student.academic_year %}Year {{ student.academic_year }}{% else %}Not set{% endif %}</td>
+              <td class="table__cell">{% if student.phone %}{{ student.phone }}{% else %}Not provided{% endif %}</td>
+              <td class="table__cell">{% if student.first_login %}Awaiting first login{% else %}Active{% endif %}</td>
+              <td class="table__cell"><a class="btn btn--outline" href="{% url 'admin_student_edit' student.user_id %}">Edit</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="table__cell" colspan="7">No students found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+{% endblock %}

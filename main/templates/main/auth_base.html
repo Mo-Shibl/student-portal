@@ -35,6 +35,7 @@
             <h2 class="login-card__title" id="page-title">{% block heading %}Student Portal{% endblock %}</h2>
           </div>
         </div>
+        {% for message in messages %}<p class="form__{% if message.tags == 'error' %}error{% else %}success{% endif %}" role="status">{{ message }}</p>{% endfor %}
         {% block content %}{% endblock %}
       </div>
     </section>

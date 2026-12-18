@@ -9,44 +9,54 @@
   <div class="page-head">
     <p class="page-eyebrow">Student services</p>
     <h1 class="page-title">Profile</h1>
-    <p class="page-desc">Your profile details are loaded from your student account.</p>
+    <p class="page-desc">Your details are managed by the university administration. You can update your profile picture.</p>
   </div>
-  {% for message in messages %}<p class="form__success" role="status">{{ message }}</p>{% endfor %}
   {% if error %}<p class="form__error" role="alert">{{ error }}</p>{% endif %}
   <section class="profile" aria-label="Profile details">
     <div class="profile__head">
-      <span class="profile__avatar" aria-hidden="true">{{ user.full_name|slice:":2"|upper }}</span>
+      {% if user.profile_picture %}
+        <img class="profile__avatar profile__avatar--photo" src="{{ user.profile_picture.url }}" alt="Profile picture of {{ user.full_name }}">
+      {% else %}
+        <span class="profile__avatar" aria-hidden="true">{{ user.full_name|slice:":2"|upper }}</span>
+      {% endif %}
       <div class="profile__identity">
         <h2 class="profile__name">{{ user.full_name }}</h2>
-        <p class="profile__meta">Student account</p>
+        <p class="profile__meta">Student account{% if user.academic_year %} · Year {{ user.academic_year }}{% endif %}</p>
       </div>
-      <button type="button" class="btn btn--outline-light" id="edit-profile-btn"><span class="icon icon-edit" aria-hidden="true"></span>Edit Profile</button>
+      <button type="button" class="btn btn--outline-light" id="edit-profile-btn"><span class="icon icon-edit" aria-hidden="true"></span>Change picture</button>
     </div>
     <dl class="profile__grid">
       <div class="profile__item"><dt class="profile__label">Full name</dt><dd class="profile__value" id="profile-name">{{ user.full_name }}</dd></div>
       <div class="profile__item"><dt class="profile__label">Student ID</dt><dd class="profile__value">{{ user.user_id }}</dd></div>
+      <div class="profile__item"><dt class="profile__label">University email</dt><dd class="profile__value">{{ user.email }}</dd></div>
+      <div class="profile__item"><dt class="profile__label">Academic year</dt><dd class="profile__value">{% if user.academic_year %}Year {{ user.academic_year }}{% else %}Not set{% endif %}</dd></div>
+      <div class="profile__item"><dt class="profile__label">Address</dt><dd class="profile__value">{% if user.address %}{{ user.address }}{% else %}Not provided{% endif %}</dd></div>
       <div class="profile__item"><dt class="profile__label">Phone</dt><dd class="profile__value">{% if user.phone %}{{ user.phone }}{% else %}Not provided{% endif %}</dd></div>
       <div class="profile__item"><dt class="profile__label">GPA</dt><dd class="profile__value profile__value--gpa">{% if gpa is not None %}{{ gpa|floatformat:2 }} / 4.00{% else %}No graded courses yet{% endif %}</dd></div>
     </dl>
+    <p class="form__help">Name, email, phone and address can only be changed by an administrator. Your GPA is calculated automatically from your graded courses{% if graded_count %} ({{ graded_count }} course{{ graded_count|pluralize }}){% endif %}.</p>
   </section>
 
   <dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title">
-    <form class="form" method="post">
+    <form class="form" method="post" enctype="multipart/form-data">
       {% csrf_token %}
-      <h2 class="dialog__title" id="edit-profile-title">Edit profile</h2>
+      <h2 class="dialog__title" id="edit-profile-title">Profile picture</h2>
       <div class="form__group">
-        <label class="form__label" for="edit-name">Full name</label>
-        <input class="form__input" type="text" id="edit-name" name="full_name" value="{{ form_data.full_name }}" maxlength="150" required>
-      </div>
-      <div class="form__group">
-        <label class="form__label" for="edit-phone">Phone</label>
-        <input class="form__input" type="tel" id="edit-phone" name="phone" value="{{ form_data.phone }}" maxlength="30">
+        <label class="form__label" for="edit-picture">Choose a JPEG, PNG or WebP image (max 2 MB)</label>
+        <input class="form__input" type="file" id="edit-picture" name="profile_picture" accept="image/jpeg,image/png,image/webp" required>
       </div>
       <div class="form__actions">
-        <button class="btn btn--primary" type="submit">Save changes</button>
+        <button class="btn btn--primary" type="submit">Upload picture</button>
         <button class="btn btn--outline" type="button" id="edit-profile-cancel">Cancel</button>
       </div>
     </form>
+    {% if user.profile_picture %}
+    <form class="form" method="post" style="margin-top:1rem">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="remove_picture">
+      <button class="btn btn--danger" type="submit">Remove current picture</button>
+    </form>
+    {% endif %}
   </dialog>
 </section>
 {% endblock %}

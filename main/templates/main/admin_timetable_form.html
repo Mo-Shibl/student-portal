@@ -1,0 +1,35 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}{% if meeting %}Edit{% else %}Add{% endif %} Class | Northbridge University Portal{% endblock %}
+{% block page_name %}{% if meeting %}Edit Class{% else %}Add Class{% endif %}{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <a class="back-link" href="{% url 'admin_timetable' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to timetable</a>
+    <p class="page-eyebrow">Administration</p>
+    <h1 class="page-title">{% if meeting %}Edit class{% else %}Add a class{% endif %}</h1>
+    <p class="page-desc">Room and instructor clashes are checked before saving.</p>
+  </div>
+  <section class="panel">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <div class="panel__body">
+        {% if form.non_field_errors %}<p class="form__error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+        <div class="form__row">
+          <div class="form__group"><label class="form__label" for="{{ form.course.id_for_label }}">Course</label>{{ form.course }}{% for e in form.course.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+          <div class="form__group"><label class="form__label" for="{{ form.weekday.id_for_label }}">Day</label>{{ form.weekday }}{% for e in form.weekday.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="form__row">
+          <div class="form__group"><label class="form__label" for="{{ form.start_time.id_for_label }}">Start time</label>{{ form.start_time }}{% for e in form.start_time.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+          <div class="form__group"><label class="form__label" for="{{ form.end_time.id_for_label }}">End time</label>{{ form.end_time }}{% for e in form.end_time.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="form__row">
+          <div class="form__group"><label class="form__label" for="{{ form.location.id_for_label }}">Lecture room</label>{{ form.location }}{% for e in form.location.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+          <div class="form__group"><label class="form__label" for="{{ form.instructor.id_for_label }}">Instructor</label>{{ form.instructor }}{% for e in form.instructor.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="form__actions"><button class="btn btn--primary" type="submit">{% if meeting %}Save changes{% else %}Add class{% endif %}</button><a class="btn btn--outline" href="{% url 'admin_timetable' %}">Cancel</a></div>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}

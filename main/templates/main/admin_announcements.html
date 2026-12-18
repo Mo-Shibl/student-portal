@@ -1,0 +1,45 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Manage Announcements | Northbridge University Portal{% endblock %}
+{% block page_name %}Manage Announcements{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <a class="back-link" href="{% url 'administrator_home' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+    <p class="page-eyebrow">Administration</p>
+    <h1 class="page-title">Manage Announcements</h1>
+    <p class="page-desc">Announcements are visible to every student as soon as they are saved.</p>
+  </div>
+  <section class="panel" aria-labelledby="announcement-editor-title">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <div class="panel__head"><span class="panel__number">{% if editing %}E{% else %}+{% endif %}</span><div><h2 class="panel__title" id="announcement-editor-title">{% if editing %}Edit announcement{% else %}Add announcement{% endif %}</h2><p class="panel__desc">Publish clear and concise information.</p></div></div>
+      <div class="panel__body">
+        {% if form.errors %}<p class="form__error" role="alert">{% for field_errors in form.errors.values %}{% for e in field_errors %}{{ e }} {% endfor %}{% endfor %}</p>{% endif %}
+        <div class="form__group"><label class="form__label" for="{{ form.title.id_for_label }}">Title</label>{{ form.title }}</div>
+        <div class="form__group"><label class="form__label" for="{{ form.content.id_for_label }}">Content</label>{{ form.content }}</div>
+        <div class="form__actions">
+          <button class="btn btn--primary" type="submit">{% if editing %}Save changes{% else %}Publish{% endif %}</button>
+          {% if editing %}<a class="btn btn--outline" href="{% url 'admin_announcements' %}">Cancel</a>{% endif %}
+        </div>
+      </div>
+    </form>
+  </section>
+  <ul class="announcement-list">
+    {% for announcement in announcements %}
+      <li class="announcement announcement--admin">
+        <time class="date-box" datetime="{{ announcement.created_at|date:'Y-m-d' }}"><span class="date-box__day">{{ announcement.created_at|date:"j" }}</span><span class="date-box__month">{{ announcement.created_at|date:"M"|upper }}</span></time>
+        <div class="announcement__body">
+          <h2 class="announcement__title">{{ announcement.title }}</h2>
+          <p class="announcement__text">{{ announcement.content }}</p>
+          <p class="announcement__date">{{ announcement.created_at|date:"F j, Y" }} · {{ announcement.admin.full_name }}</p>
+          <a class="btn btn--outline" href="{% url 'admin_announcement_edit' announcement.pk %}"><span class="icon icon-edit" aria-hidden="true"></span>Edit</a>
+          <a class="btn btn--danger" href="{% url 'admin_announcement_delete' announcement.pk %}">Delete</a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="announcement">No announcements have been posted yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

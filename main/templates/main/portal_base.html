@@ -22,24 +22,29 @@
           {% if user.role == 'Student' %}
             <li class="sidebar__item"><a class="nav-link" href="{% url 'student_home' %}"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_profile' %}is-active{% endif %}" href="{% url 'student_profile' %}"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_courses' %}is-active{% endif %}" href="{% url 'student_courses' %}"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Course Registration</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_announcements' %}is-active{% endif %}" href="{% url 'student_announcements' %}"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_request' %}is-active{% endif %}" href="{% url 'student_request' %}"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_weekly_schedule' %}is-active{% endif %}" href="{% url 'student_weekly_schedule' %}"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_exam_schedule' %}is-active{% endif %}" href="{% url 'student_exam_schedule' %}"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">View Exam Schedule</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_grades' %}is-active{% endif %}" href="{% url 'student_grades' %}"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Grades</span></a></li>
           {% else %}
-            <li class="sidebar__item"><a class="nav-link" href="{% url 'administrator_home' %}"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
-            <li class="sidebar__item"><a class="nav-link" href="{% static 'admin-requests.html' %}"><span class="icon icon-clipboard" aria-hidden="true"></span><span class="nav-link__text">Student Requests</span></a></li>
-            <li class="sidebar__item"><a class="nav-link" href="{% static 'admin-announcements.html' %}"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Manage Announcements</span></a></li>
-            <li class="sidebar__item"><a class="nav-link" href="{% static 'admin-courses.html' %}"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Manage Courses</span></a></li>
-            <li class="sidebar__item"><a class="nav-link" href="{% static 'admin-grades.html' %}"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Manage Grades</span></a></li>
-            <li class="sidebar__item"><a class="nav-link" href="{% static 'admin-attendance.html' %}"><span class="icon icon-user-check" aria-hidden="true"></span><span class="nav-link__text">Manage Attendance</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'administrator_home' %}is-active{% endif %}" href="{% url 'administrator_home' %}"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_requests' %}is-active{% endif %}" href="{% url 'admin_requests' %}"><span class="icon icon-clipboard" aria-hidden="true"></span><span class="nav-link__text">Student Requests</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_announcements' or request.resolver_match.url_name == 'admin_announcement_edit' %}is-active{% endif %}" href="{% url 'admin_announcements' %}"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Manage Announcements</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_courses' or request.resolver_match.url_name == 'admin_course_add' or request.resolver_match.url_name == 'admin_course_edit' %}is-active{% endif %}" href="{% url 'admin_courses' %}"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Manage Courses</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_offerings' %}is-active{% endif %}" href="{% url 'admin_offerings' %}"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Course Availability</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if 'admin_timetable' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'admin_timetable' %}"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Class Timetable</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if 'admin_exam' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'admin_exams' %}"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Exam Schedule</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_students' or request.resolver_match.url_name == 'admin_student_add' or request.resolver_match.url_name == 'admin_student_edit' %}is-active{% endif %}" href="{% url 'admin_students' %}"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Manage Student Accounts</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_grades' %}is-active{% endif %}" href="{% url 'admin_grades' %}"><span class="icon icon-document" aria-hidden="true"></span><span class="nav-link__text">Manage Grades</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_attendance' %}is-active{% endif %}" href="{% url 'admin_attendance' %}"><span class="icon icon-user-check" aria-hidden="true"></span><span class="nav-link__text">Manage Attendance</span></a></li>
           {% endif %}
           <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'authenticated_password_change' %}is-active{% endif %}" href="{% url 'authenticated_password_change' %}"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Change Password</span></a></li>
         </ul>
       </nav>
       <div class="user-card">
-        <span class="user-card__avatar" aria-hidden="true">{{ user.full_name|slice:":2"|upper }}</span>
+        {% if user.profile_picture %}<img class="user-card__avatar user-card__avatar--photo" src="{{ user.profile_picture.url }}" alt="">{% else %}<span class="user-card__avatar" aria-hidden="true">{{ user.full_name|slice:":2"|upper }}</span>{% endif %}
         <span class="user-card__info"><strong class="user-card__name">{{ user.full_name }}</strong><span class="user-card__meta">{% if user.role == 'Student' %}ID{% else %}Administrator ID{% endif %} {{ user.user_id }}</span></span>
         <form class="user-card__signout-form" method="post" action="{% url 'portal_logout' %}">
           {% csrf_token %}
@@ -60,6 +65,7 @@
         </div>
       </header>
       <main class="content">
+        {% for message in messages %}<p class="form__{% if message.tags == 'error' %}error{% else %}success{% endif %}" role="status">{{ message }}</p>{% endfor %}
         {% block content %}{% endblock %}
       </main>
     </div>

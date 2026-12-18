@@ -9,7 +9,6 @@
     <h1 class="page-title">Submit Request / Complaint</h1>
     <p class="page-desc">Send a request or complaint to Student Affairs for review.</p>
   </div>
-  {% for message in messages %}<p class="form__success" role="status">{{ message }}</p>{% endfor %}
   <section class="panel" aria-labelledby="submission-title">
     <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title" id="submission-title">Submission details</h2><p class="panel__desc">All fields are required.</p></div></div>
     <form class="form panel__body" method="post">
@@ -37,6 +36,21 @@
         <a class="btn" href="{% url 'student_home' %}">Cancel</a>
       </div>
     </form>
+  </section>
+  <section class="table-card" aria-labelledby="my-submissions-title" style="margin-top:1.5rem">
+    <div class="panel__head"><span class="panel__number">02</span><div><h2 class="panel__title" id="my-submissions-title">My submissions</h2><p class="panel__desc">Status updates from Student Affairs</p></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col" class="table__head">Type</th><th scope="col" class="table__head">Subject</th><th scope="col" class="table__head">Submitted</th><th scope="col" class="table__head">Status</th></tr></thead>
+        <tbody>
+          {% for item in submissions %}
+            <tr class="table__row"><td class="table__cell">{{ item.request_type }}</td><td class="table__cell">{{ item.subject|default:"(no subject)" }}</td><td class="table__cell">{{ item.created_at|date:"M j, Y" }}</td><td class="table__cell"><span class="badge badge--{{ item.status|lower }}">{{ item.status }}</span></td></tr>
+          {% empty %}
+            <tr><td class="table__cell" colspan="4">You have not submitted any requests or complaints yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
 </section>
 {% endblock %}

@@ -1,0 +1,43 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Manage Grades | Northbridge University Portal{% endblock %}
+{% block page_name %}Manage Grades{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <a class="back-link" href="{% url 'administrator_home' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+    <p class="page-eyebrow">Administration</p>
+    <h1 class="page-title">Manage Grades</h1>
+    <p class="page-desc">Select a student and course, then enter the grade (0–100). Pass/Fail and the cumulative GPA are calculated automatically.</p>
+  </div>
+  {% if not student %}
+    <section class="panel"><div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title">Select a student</h2></div></div>
+      {% include "main/_admin_student_picker.html" %}
+    </section>
+  {% elif not enrollment %}
+    <section class="panel"><div class="panel__head"><span class="panel__number">02</span><div><h2 class="panel__title">Select a registered course</h2><p class="panel__desc">{{ student.full_name }} · {{ student.user_id }}</p></div></div>
+      <ul class="list">
+        {% for item in enrollments %}
+          <li class="list-row"><a class="list-row__label" href="?student={{ student.user_id }}&amp;enrollment={{ item.pk }}"><span class="avatar avatar--square" aria-hidden="true">{{ item.course.course_code|slice:":2" }}</span><span class="list-row__text"><strong class="list-row__title">{{ item.course.course_code }} — {{ item.course.course_name }}</strong><span class="list-row__meta">{{ item.status }}{% if item.grade is not None %} · {{ item.grade|floatformat:2 }}%{% endif %}</span></span></a></li>
+        {% empty %}
+          <li class="list-row">This student is not registered in any course. <a class="link" href="{% url 'admin_student_edit' student.user_id %}">Register courses</a>.</li>
+        {% endfor %}
+      </ul>
+      <p><a class="link" href="{% url 'admin_grades' %}">Choose a different student</a></p>
+    </section>
+  {% else %}
+    <section class="panel"><div class="panel__head"><span class="panel__number">03</span><div><h2 class="panel__title">Update grade</h2><p class="panel__desc">{{ student.full_name }} · {{ enrollment.course.course_code }} — {{ enrollment.course.course_name }} ({{ enrollment.course.credit_hours }} credit hours)</p></div></div>
+      <form class="form panel__body" method="post">
+        {% csrf_token %}
+        {% if form.errors %}<p class="form__error" role="alert">{% for field_errors in form.errors.values %}{{ field_errors|join:" " }} {% endfor %}</p>{% endif %}
+        <div class="form__group"><label class="form__label" for="{{ form.grade.id_for_label }}">Grade (%)</label>{{ form.grade }}<small class="form__help">A grade of {{ pass_mark }} or higher is a Pass.</small></div>
+        <dl class="result-box">
+          <div class="result-box__item"><dt class="result-box__label">Current result</dt><dd class="result-box__value {% if enrollment.status == 'Passed' %}result-box__value--pass{% elif enrollment.status == 'Failed' %}result-box__value--fail{% endif %}">{% if enrollment.status == 'Passed' %}Pass{% elif enrollment.status == 'Failed' %}Fail{% else %}Not graded{% endif %}</dd></div>
+          <div class="result-box__item"><dt class="result-box__label">Student's cumulative GPA</dt><dd class="result-box__value">{% if gpa is not None %}{{ gpa|floatformat:2 }} / 4.00{% else %}Not available{% endif %}</dd></div>
+        </dl>
+        <div class="form__actions"><button class="btn btn--primary" type="submit">Save</button><a class="btn btn--outline" href="?student={{ student.user_id }}">Cancel</a></div>
+      </form>
+    </section>
+  {% endif %}
+</section>
+{% endblock %}

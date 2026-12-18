@@ -1,8 +1,38 @@
+import re
+import uuid
+from decimal import Decimal
+
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
+
+
+PHONE_PATTERN = re.compile(r"^\+?[0-9 ()\-.]+$")
+PHONE_ERROR = (
+    "Enter a valid phone number (7-15 digits; spaces, dashes, dots, "
+    "parentheses and a leading + are allowed)."
+)
+
+
+def is_valid_phone(value):
+    value = value.strip()
+    digits = sum(character.isdigit() for character in value)
+    return bool(PHONE_PATTERN.match(value)) and 7 <= digits <= 15
+
+
+MAX_ACADEMIC_YEAR = 6
+ACADEMIC_YEAR_CHOICES = [(year, f"Year {year}") for year in range(1, MAX_ACADEMIC_YEAR + 1)]
+
+
+def profile_picture_path(instance, filename):
+    """Unguessable per-student file name; the client's file name is never reused."""
+    extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else "jpg"
+    if extension not in ("jpg", "jpeg", "png", "webp"):
+        extension = "jpg"
+    return f"profile_pictures/{instance.user_id}/{uuid.uuid4().hex}.{extension}"
 
 
 class UserManager(models.Manager):
@@ -57,6 +87,17 @@ class User(models.Model):
     first_login = models.BooleanField(default=False)
     phone = models.CharField(max_length=30, blank=True)
     address = models.TextField(blank=True)
+    academic_year = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        choices=ACADEMIC_YEAR_CHOICES,
+        help_text="Students only. Decides which courses the student can register for.",
+    )
+    profile_picture = models.ImageField(
+        upload_to=profile_picture_path,
+        null=True,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = UserManager()
@@ -73,7 +114,7 @@ class User(models.Model):
 
     @staticmethod
     def student_email_for(user_id):
-        return f"{str(user_id).strip().lower()}@edu.eg.com"
+        return f"{str(user_id).strip().lower()}@{settings.STUDENT_EMAIL_DOMAIN}"
 
     def set_password(self, raw_password):
         self.password_hash = make_password(raw_password)
@@ -83,6 +124,8 @@ class User(models.Model):
 
     def clean(self):
         super().clean()
+        if self.phone and not is_valid_phone(self.phone):
+            raise ValidationError({"phone": PHONE_ERROR})
         if self.role == self.Role.STUDENT:
             expected_email = self.student_email_for(self.user_id)
             if self.email and self.email.lower() != expected_email:
@@ -92,6 +135,10 @@ class User(models.Model):
         elif self.role == self.Role.ADMINISTRATOR and self.first_login:
             raise ValidationError(
                 {"first_login": "Administrator accounts cannot use first-login password change."}
+            )
+        if self.role == self.Role.ADMINISTRATOR and self.academic_year is not None:
+            raise ValidationError(
+                {"academic_year": "Only students have an academic year."}
             )
 
     def __str__(self):
@@ -154,8 +201,44 @@ class Course(models.Model):
             ),
         ]
 
+    def offered_years(self):
+        return sorted(offering.academic_year for offering in self.offerings.all())
+
+    def active_enrollment_count(self):
+        """Seats in use: every enrollment that has not been dropped."""
+        return self.enrollments.exclude(status=Enrollment.Status.DROPPED).count()
+
     def __str__(self):
         return f"{self.course_code} - {self.course_name}"
+
+
+class CourseOffering(models.Model):
+    """A course that is open for registration to one academic year."""
+
+    offering_id = models.AutoField(primary_key=True)
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name="offerings",
+    )
+    academic_year = models.PositiveSmallIntegerField(choices=ACADEMIC_YEAR_CHOICES)
+
+    class Meta:
+        db_table = "course_offerings"
+        ordering = ["academic_year", "course__course_code"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course", "academic_year"],
+                name="course_offering_unique",
+            ),
+            models.CheckConstraint(
+                condition=Q(academic_year__gte=1, academic_year__lte=MAX_ACADEMIC_YEAR),
+                name="course_offering_year_valid",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.course.course_code} offered to year {self.academic_year}"
 
 
 class ClassSchedule(models.Model):
@@ -205,6 +288,8 @@ class Enrollment(models.Model):
         PASSED = "Passed", "Passed"
         FAILED = "Failed", "Failed"
 
+    PASS_MARK = Decimal("60")
+
     enrollment_id = models.AutoField(primary_key=True)
     student = models.ForeignKey(
         User,
@@ -236,6 +321,21 @@ class Enrollment(models.Model):
         super().clean()
         if self.student_id and self.student.role != User.Role.STUDENT:
             raise ValidationError({"student": "Enrollments must belong to a student."})
+        if self.grade is not None and not (Decimal("0") <= self.grade <= Decimal("100")):
+            raise ValidationError({"grade": "A grade must be between 0 and 100."})
+
+    @classmethod
+    def result_for(cls, grade):
+        """Pass/Fail outcome for a numeric grade (None when there is no grade)."""
+        if grade is None:
+            return None
+        return cls.Status.PASSED if Decimal(grade) >= cls.PASS_MARK else cls.Status.FAILED
+
+    def apply_grade(self, grade):
+        """Store a grade and keep the Passed/Failed status in step with it."""
+        self.grade = grade
+        self.status = self.result_for(grade) or self.Status.REGISTERED
+        self.save(update_fields=["grade", "status"])
 
     def __str__(self):
         return f"{self.student_id} - {self.course.course_code}"

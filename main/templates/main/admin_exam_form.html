@@ -1,0 +1,29 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}{% if exam %}Edit{% else %}Add{% endif %} Exam | Northbridge University Portal{% endblock %}
+{% block page_name %}{% if exam %}Edit Exam{% else %}Add Exam{% endif %}{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <a class="back-link" href="{% url 'admin_exams' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to exam schedule</a>
+    <p class="page-eyebrow">Administration</p>
+    <h1 class="page-title">{% if exam %}Edit exam{% else %}Add an exam{% endif %}</h1>
+    <p class="page-desc">A room cannot host two exams at the same date and time.</p>
+  </div>
+  <section class="panel">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <div class="panel__body">
+        {% if form.non_field_errors %}<p class="form__error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+        <div class="form__group"><label class="form__label" for="{{ form.course.id_for_label }}">Course</label>{{ form.course }}{% for e in form.course.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        <div class="form__row">
+          <div class="form__group"><label class="form__label" for="{{ form.exam_date.id_for_label }}">Exam date</label>{{ form.exam_date }}{% for e in form.exam_date.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+          <div class="form__group"><label class="form__label" for="{{ form.exam_time.id_for_label }}">Exam time</label>{{ form.exam_time }}{% for e in form.exam_time.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="form__group"><label class="form__label" for="{{ form.location.id_for_label }}">Location</label>{{ form.location }}{% for e in form.location.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        <div class="form__actions"><button class="btn btn--primary" type="submit">{% if exam %}Save changes{% else %}Add exam{% endif %}</button><a class="btn btn--outline" href="{% url 'admin_exams' %}">Cancel</a></div>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}

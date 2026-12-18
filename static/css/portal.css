@@ -1041,3 +1041,13 @@ dialog::backdrop {
 .icon-close {
   --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
 }
+
+/* Profile pictures */
+.user-card__avatar--photo,.profile__avatar--photo {
+  object-fit:cover
+}
+
+.profile__avatar--photo {
+  width:72px;
+  height:72px
+}

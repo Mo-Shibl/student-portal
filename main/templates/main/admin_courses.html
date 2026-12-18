@@ -1,0 +1,39 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Manage Courses | Northbridge University Portal{% endblock %}
+{% block page_name %}Manage Courses{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head page-head--split">
+    <div>
+      <a class="back-link" href="{% url 'administrator_home' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to Home</a>
+      <p class="page-eyebrow">Administration</p>
+      <h1 class="page-title">Manage Courses</h1>
+      <p class="page-desc">Add, edit, or remove courses. Changes appear on student schedules, exams and grades.</p>
+    </div>
+    <a class="btn btn--primary" href="{% url 'admin_course_add' %}"><span class="icon icon-plus" aria-hidden="true"></span>Add Course</a>
+  </div>
+  <section class="table-card" aria-label="Courses">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col" class="table__head">Code</th><th scope="col" class="table__head">Name</th><th scope="col" class="table__head">Credits</th><th scope="col" class="table__head">Prerequisite</th><th scope="col" class="table__head">Offered to</th><th scope="col" class="table__head">Seats</th><th scope="col" class="table__head">Actions</th></tr></thead>
+        <tbody>
+          {% for course in courses %}
+            <tr class="table__row">
+              <th scope="row" class="table__cell table__cell--strong">{{ course.course_code }}</th>
+              <td class="table__cell">{{ course.course_name }}</td>
+              <td class="table__cell">{{ course.credit_hours }}</td>
+              <td class="table__cell">{% if course.prerequisite_course %}{{ course.prerequisite_course.course_code }}{% else %}None{% endif %}</td>
+              <td class="table__cell">{% for offering in course.offerings.all %}Y{{ offering.academic_year }}{% if not forloop.last %}, {% endif %}{% empty %}No year yet{% endfor %}</td>
+              <td class="table__cell">{{ course.seats_used }} / {{ course.capacity }}</td>
+              <td class="table__cell"><a class="btn btn--outline" href="{% url 'admin_course_edit' course.pk %}">Edit</a> <a class="btn btn--danger" href="{% url 'admin_course_delete' course.pk %}">Delete</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="table__cell" colspan="7">No courses have been added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+{% endblock %}

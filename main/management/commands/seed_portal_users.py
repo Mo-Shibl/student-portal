@@ -37,6 +37,12 @@ class Command(BaseCommand):
             for user_id, full_name, role, first_login in INITIAL_USERS:
                 existing_user = User.objects.filter(user_id=user_id).first()
                 if existing_user is not None:
+                    if (
+                        existing_user.role == User.Role.STUDENT
+                        and existing_user.academic_year is None
+                    ):
+                        existing_user.academic_year = 1
+                        existing_user.save(update_fields=["academic_year"])
                     if not existing_user.phone:
                         existing_user.phone = generate_egyptian_phone(existing_phones)
                         existing_phones.add(existing_user.phone)
@@ -55,6 +61,7 @@ class Command(BaseCommand):
                     email=email,
                     first_login=first_login,
                     phone=generate_egyptian_phone(existing_phones),
+                    academic_year=1 if user_role == User.Role.STUDENT else None,
                 )
                 existing_phones.add(user.phone)
                 created_accounts.append((user, password))

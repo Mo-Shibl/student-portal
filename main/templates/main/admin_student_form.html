@@ -1,0 +1,49 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}{% if student %}Edit Student{% else %}Add Student{% endif %} | Northbridge University Portal{% endblock %}
+{% block page_name %}{% if student %}Edit Student Info{% else %}Add Student{% endif %}{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <a class="back-link" href="{% url 'admin_students' %}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to students</a>
+    <p class="page-eyebrow">Administration</p>
+    <h1 class="page-title">{% if student %}Edit {{ student.full_name }}{% else %}Add a student account{% endif %}</h1>
+    <p class="page-desc">{% if student %}ID {{ student.user_id }} · {{ student.email }}{% if gpa is not None %} · Cumulative GPA {{ gpa|floatformat:2 }} / 4.00{% endif %}{% else %}A temporary password is generated; the student must replace it on first sign in.{% endif %}</p>
+  </div>
+  <section class="panel">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="info">
+      <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title">Student information</h2><p class="panel__desc">Name and phone can only be changed here. The academic year decides which courses the student can register for.</p></div></div>
+      <div class="panel__body">
+        {% if form.non_field_errors %}<p class="form__error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+        {% if not student %}<div class="form__group"><label class="form__label" for="{{ form.user_id.id_for_label }}">Student ID</label>{{ form.user_id }}{% for e in form.user_id.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>{% endif %}
+        <div class="form__group"><label class="form__label" for="{{ form.full_name.id_for_label }}">Full name</label>{{ form.full_name }}{% for e in form.full_name.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        <div class="form__group"><label class="form__label" for="{{ form.academic_year.id_for_label }}">Academic year</label>{{ form.academic_year }}{% for e in form.academic_year.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        <div class="form__group"><label class="form__label" for="{{ form.phone.id_for_label }}">Phone</label>{{ form.phone }}{% for e in form.phone.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        <div class="form__group"><label class="form__label" for="{{ form.address.id_for_label }}">Address</label>{{ form.address }}{% for e in form.address.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>
+        <div class="form__actions"><button class="btn btn--primary" type="submit">{% if student %}Save changes{% else %}Create account{% endif %}</button><a class="btn btn--outline" href="{% url 'admin_students' %}">Cancel</a></div>
+      </div>
+    </form>
+  </section>
+  {% if student %}
+  <section class="panel" style="margin-top:1.5rem">
+    <form class="form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="enrollments">
+      <div class="panel__head"><span class="panel__number">02</span><div><h2 class="panel__title">Course registration</h2><p class="panel__desc">Registered courses appear on the student's Schedule and Exam Schedule and can be graded.</p></div></div>
+      <div class="panel__body">
+        {% if enrollment_form.errors %}<p class="form__error" role="alert">{% for field_errors in enrollment_form.errors.values %}{{ field_errors|join:" " }} {% endfor %}</p>{% endif %}
+        {{ enrollment_form.courses }}
+        {% if locked_enrollments %}
+          <p class="form__help">Completed courses (graded, cannot be dropped here):
+            {% for enrollment in locked_enrollments %}{{ enrollment.course.course_code }} ({{ enrollment.status }}){% if not forloop.last %}, {% endif %}{% endfor %}
+          </p>
+        {% endif %}
+        <div class="form__actions"><button class="btn btn--primary" type="submit">Save registration</button></div>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

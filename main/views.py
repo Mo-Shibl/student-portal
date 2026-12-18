@@ -1,13 +1,12 @@
 import logging
 import secrets
 from datetime import timedelta
-from decimal import Decimal, ROUND_HALF_UP
 from smtplib import SMTPException
 
 from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
+from django.core.mail import BadHeaderError, send_mail
 from django.db import DatabaseError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -16,12 +15,18 @@ from django.views.decorators.http import require_POST
 from .models import (
     Announcement,
     ClassSchedule,
+    Course,
     Enrollment,
     Exam,
     PasswordOTP,
     StudentRequest,
     User,
 )
+from .forms import ProfilePictureForm
+from .services import RegistrationError, courses_for_year, drop_course, register_student
+from .services import calculate_gpa as _calculate_gpa
+from .services import graded_enrollments as _graded_enrollments
+from .services import gpa_points as _gpa_points  # noqa: F401  (kept for compatibility)
 
 
 logger = logging.getLogger(__name__)
@@ -92,7 +97,33 @@ def _authenticated_page(request, role, template_name):
 
 
 def student_home(request):
-    return _authenticated_page(request, User.Role.STUDENT, "main/student_home.html")
+    user = _session_user(request, User.Role.STUDENT)
+    if user is None:
+        return redirect("student_login")
+    if user.first_login:
+        return redirect("student_first_login")
+    registered = {
+        "course__enrollments__student": user,
+        "course__enrollments__status": Enrollment.Status.REGISTERED,
+    }
+    today = timezone.localdate()
+    today_classes = (
+        ClassSchedule.objects.filter(weekday=today.weekday(), **registered)
+        .select_related("course")
+        .order_by("start_time")
+        .distinct()
+    )
+    upcoming_exams = (
+        Exam.objects.filter(exam_date__gte=today, **registered)
+        .select_related("course")
+        .order_by("exam_date", "exam_time")
+        .distinct()[:3]
+    )
+    return render(
+        request,
+        "main/student_home.html",
+        {"user": user, "today_classes": today_classes, "upcoming_exams": upcoming_exams},
+    )
 
 
 def administrator_home(request):
@@ -103,25 +134,54 @@ def administrator_home(request):
     )
 
 
+OTP_SEND_ERROR = (
+    "We couldn't send the verification code to your email. "
+    "Please try again later or contact the administration."
+)
+
+
+def _mask_email(email):
+    local, _, domain = email.partition("@")
+    if len(local) <= 2:
+        masked = local[:1] + "*" * max(len(local) - 1, 0)
+    else:
+        masked = local[:2] + "*" * (len(local) - 2)
+    return f"{masked}@{domain}"
+
+
 def _issue_password_otp(user):
+    """Create an OTP and email it to the user's registered address.
+
+    The code only ever leaves the server inside that email. If the email is
+    not accepted for delivery, the new code is discarded (and the user's
+    previous valid code is left untouched) and an exception is raised.
+    """
     code = f"{secrets.randbelow(1_000_000):06d}"
-    with transaction.atomic():
-        PasswordOTP.objects.filter(user=user, used=False).update(used=True)
-        otp = PasswordOTP(
-            user=user,
-            expires_at=timezone.now() + timedelta(minutes=5),
+    otp = PasswordOTP(user=user, expires_at=timezone.now() + timedelta(minutes=5))
+    otp.set_code(code)
+    otp.save()
+    try:
+        sent_count = send_mail(
+            subject="Northbridge University one-time password",
+            message=(
+                f"Hello {user.full_name},\n\n"
+                f"Your one-time password is {code}. It expires in 5 minutes "
+                "and can be used once.\n\n"
+                "If you did not request it, ignore this email and do not share the code."
+            ),
+            from_email=None,
+            recipient_list=[user.email],
+            fail_silently=False,
         )
-        otp.set_code(code)
-        otp.save()
-    sent_count = send_mail(
-        subject="Northbridge University password change code",
-        message=f"Your password change code is {code}. It expires in 5 minutes.",
-        from_email=None,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
-    if sent_count != 1:
-        raise SMTPException("The OTP email was not accepted by the email backend.")
+        if sent_count != 1:
+            raise SMTPException("The OTP email was not accepted by the email backend.")
+    except Exception:
+        otp.delete()
+        raise
+    PasswordOTP.objects.filter(user=user, used=False).exclude(pk=otp.pk).update(used=True)
+
+
+OTP_DELIVERY_ERRORS = (SMTPException, OSError, BadHeaderError, DatabaseError)
 
 
 def student_first_login(request):
@@ -146,6 +206,7 @@ def student_first_login(request):
                 user.set_password(new_password)
                 user.first_login = False
                 user.save(update_fields=["password_hash", "first_login"])
+                messages.success(request, "Your password has been updated.")
                 return redirect("student_home")
 
     return render(request, "main/student_first_login.html", {"error": error})
@@ -160,16 +221,20 @@ def password_change_request(request):
         user_id = request.POST.get("university_id", "").strip()
         user = User.objects.filter(user_id=user_id, role=User.Role.STUDENT).first()
         if user is None:
-            request.session["pending_password_reset_user_id"] = user_id
-            return redirect("verify_password_otp")
+            error = "No student account was found with that ID."
         else:
             try:
                 _issue_password_otp(user)
-            except (SMTPException, OSError, DatabaseError):
+            except OTP_DELIVERY_ERRORS:
                 logger.exception("Could not create or send a student password OTP.")
-                error = "We couldn't send a verification code. Please try again later."
+                error = OTP_SEND_ERROR
             else:
                 request.session["pending_password_reset_user_id"] = user.user_id
+                messages.success(
+                    request,
+                    f"A one-time password has been sent to {_mask_email(user.email)}. "
+                    "Check your email.",
+                )
                 return redirect("verify_password_otp")
 
     return render(
@@ -192,13 +257,18 @@ def authenticated_password_change(request):
         request.session.pop("authenticated_password_change_user_id", None)
         try:
             _issue_password_otp(user)
-        except (SMTPException, OSError, DatabaseError):
+        except OTP_DELIVERY_ERRORS:
             logger.exception("Could not create or send an authenticated password OTP.")
-            error = "We couldn't send a verification code. Please try again later."
+            error = OTP_SEND_ERROR
         else:
             request.session.pop("verified_password_reset_user_id", None)
             request.session["pending_password_reset_user_id"] = user.user_id
             request.session["authenticated_password_change_user_id"] = user.user_id
+            messages.success(
+                request,
+                f"A one-time password has been sent to {_mask_email(user.email)}. "
+                "Check your email.",
+            )
             return redirect("verify_password_otp")
     else:
         error = None
@@ -293,6 +363,7 @@ def reset_student_password(request):
                 request.session.pop("verified_password_reset_user_id", None)
                 if authenticated_change_user_id:
                     request.session.pop("authenticated_password_change_user_id", None)
+                    messages.success(request, "Your password has been updated.")
                     return redirect(
                         "student_home"
                         if user.role == User.Role.STUDENT
@@ -353,52 +424,10 @@ def student_request(request):
             "error": error,
             "form_data": form_data,
             "request_types": StudentRequest.Type.choices,
+            "submissions": StudentRequest.objects.filter(student=user).order_by(
+                "-created_at"
+            ),
         },
-    )
-
-
-def _graded_enrollments(user):
-    return list(
-        Enrollment.objects.filter(student=user, grade__isnull=False)
-        .exclude(status=Enrollment.Status.DROPPED)
-        .select_related("course")
-        .order_by("course__course_code")
-    )
-
-
-def _gpa_points(score):
-    if score >= Decimal("93"):
-        return Decimal("4.0")
-    if score >= Decimal("90"):
-        return Decimal("3.7")
-    if score >= Decimal("87"):
-        return Decimal("3.3")
-    if score >= Decimal("83"):
-        return Decimal("3.0")
-    if score >= Decimal("80"):
-        return Decimal("2.7")
-    if score >= Decimal("77"):
-        return Decimal("2.3")
-    if score >= Decimal("73"):
-        return Decimal("2.0")
-    if score >= Decimal("60"):
-        return Decimal("1.0")
-    return Decimal("0.0")
-
-
-def _calculate_gpa(enrollments):
-    weighted_points = Decimal("0")
-    total_credits = 0
-    for enrollment in enrollments:
-        points = _gpa_points(enrollment.grade)
-        enrollment.gpa_points = points
-        weighted_points += points * enrollment.course.credit_hours
-        total_credits += enrollment.course.credit_hours
-    if not total_credits:
-        return None
-    return (weighted_points / total_credits).quantize(
-        Decimal("0.01"),
-        rounding=ROUND_HALF_UP,
     )
 
 
@@ -485,31 +514,27 @@ def student_profile(request):
     if not isinstance(user, User):
         return user
 
+    # Name, email, phone, address and academic year are administrator-managed:
+    # nothing but the profile picture is ever read from a student's request.
     error = None
-    form_data = {"full_name": user.full_name, "phone": user.phone}
     if request.method == "POST":
-        saved_full_name = user.full_name
-        saved_phone = user.phone
-        form_data = {
-            "full_name": request.POST.get("full_name", "").strip(),
-            "phone": request.POST.get("phone", "").strip(),
-        }
-        user.full_name = form_data["full_name"]
-        user.phone = form_data["phone"]
-        try:
-            user.full_clean()
-        except ValidationError as validation_error:
-            error = " ".join(
-                message
-                for field_errors in validation_error.message_dict.values()
-                for message in field_errors
-            )
-            user.full_name = saved_full_name
-            user.phone = saved_phone
-        else:
-            user.save(update_fields=["full_name", "phone"])
-            messages.success(request, "Your profile has been updated.")
+        if request.POST.get("action") == "remove_picture":
+            if user.profile_picture:
+                user.profile_picture.delete(save=False)
+                user.profile_picture = None
+                user.save(update_fields=["profile_picture"])
+            messages.success(request, "Your profile picture was removed.")
             return redirect("student_profile")
+        form = ProfilePictureForm(request.POST, request.FILES)
+        if form.is_valid():
+            old_picture = user.profile_picture.name if user.profile_picture else None
+            user.profile_picture = form.cleaned_data["profile_picture"]
+            user.save(update_fields=["profile_picture"])
+            if old_picture and old_picture != user.profile_picture.name:
+                user.profile_picture.storage.delete(old_picture)
+            messages.success(request, "Your profile picture was updated.")
+            return redirect("student_profile")
+        error = " ".join(form.errors["profile_picture"])
 
     enrollments = _graded_enrollments(user)
     return render(
@@ -517,10 +542,67 @@ def student_profile(request):
         "main/student_profile.html",
         {
             "user": user,
-            "form_data": form_data,
             "error": error,
             "gpa": _calculate_gpa(enrollments),
+            "graded_count": len(enrollments),
         },
+    )
+
+
+def student_courses(request):
+    user = _student_page_user(request)
+    if user is None:
+        return redirect("student_login")
+    if not isinstance(user, User):
+        return user
+
+    if request.method == "POST":
+        try:
+            if request.POST.get("action") == "drop":
+                enrollment_id = request.POST.get("enrollment", "")
+                if not enrollment_id.isdigit():
+                    raise RegistrationError("That registration cannot be dropped.")
+                course = drop_course(user, int(enrollment_id))
+                messages.success(request, f"You dropped {course.course_code}.")
+            else:
+                course_id = request.POST.get("course", "")
+                if not course_id.isdigit():
+                    raise RegistrationError("Choose a course to register for.")
+                course = register_student(user, int(course_id))
+                messages.success(request, f"You are now registered for {course.course_code}.")
+        except RegistrationError as registration_error:
+            messages.error(request, str(registration_error))
+        return redirect("student_courses")
+
+    enrollments = {
+        enrollment.course_id: enrollment
+        for enrollment in Enrollment.objects.filter(student=user)
+    }
+    available = []
+    for course in (
+        courses_for_year(user.academic_year)
+        .select_related("prerequisite_course")
+        .prefetch_related("class_schedules")
+    ):
+        enrollment = enrollments.get(course.pk)
+        available.append(
+            {
+                "course": course,
+                "status": enrollment.status if enrollment else "",
+                "seats_left": max(course.capacity - course.active_enrollment_count(), 0),
+                "meetings": list(course.class_schedules.all()),
+                "can_register": enrollment is None
+                or enrollment.status == Enrollment.Status.DROPPED,
+                "can_drop": enrollment is not None
+                and enrollment.status == Enrollment.Status.REGISTERED
+                and enrollment.grade is None,
+                "enrollment": enrollment,
+            }
+        )
+    return render(
+        request,
+        "main/student_courses.html",
+        {"user": user, "available": available},
     )
 
 

@@ -1,0 +1,14 @@
+<form method="get" class="form" style="margin-bottom:1rem">
+  <div class="form__group">
+    <label class="form__label" for="student-search">Search students</label>
+    <input class="form__input" type="search" id="student-search" name="q" value="{{ query }}" placeholder="Name or student ID">
+  </div>
+  <button class="btn btn--outline" type="submit">Search</button>
+</form>
+<ul class="list">
+  {% for student in students %}
+    <li class="list-row"><a class="list-row__label" href="?student={{ student.user_id }}"><span class="avatar" aria-hidden="true">{{ student.full_name|slice:":2"|upper }}</span><span class="list-row__text"><strong class="list-row__title">{{ student.full_name }}</strong><span class="list-row__meta">ID {{ student.user_id }}</span></span></a></li>
+  {% empty %}
+    <li class="list-row">No students found.</li>
+  {% endfor %}
+</ul>

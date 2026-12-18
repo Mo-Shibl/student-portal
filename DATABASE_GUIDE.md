@@ -15,6 +15,7 @@ their MySQL tables, and how to inspect and query them from VS Code.
 | `attendance` | Attendance entries for an enrollment. Duplicate entries for the same enrollment and date are prevented. |
 | `announcements` | Announcements authored by an administrator. |
 | `requests` | Student requests or complaints, with subject, details, status, and optional administrator reviewer/review time. |
+| `course_offerings` | Which courses are open to which academic year (unique course + year). Students can only see and register for courses offered to their `users.academic_year`. |
 | `exams` | Exam date, time, and location for a course. This existing table powers the student exam schedule. |
 
 ### Implementation notes
@@ -58,8 +59,11 @@ their MySQL tables, and how to inspect and query them from VS Code.
   C 73+, D 60+, otherwise F). Cumulative GPA is weighted by course credit
   hours. Confirm these cutoffs with the university before using the GPA as an
   official academic calculation.
-- The student Profile page reads the signed-in student's name, ID, and phone
-  from `users`. Phone is already part of the `users` table; the seed command
+- `users.academic_year` (1-6, students only) and `users.profile_picture` were
+  added. Students may change only their picture (JPEG/PNG/WebP, max 2 MB,
+  stored under `media/profile_pictures/<id>/`); name, phone, address and
+  academic year are administrator-only. The student Profile page reads the
+  signed-in student's name, ID, and phone from `users`. Phone is already part of the `users` table; the seed command
   generates Egyptian-format mobile numbers for new accounts and fills blank
   numbers on existing seeded accounts without replacing entered values. GPA is
   calculated from that student's graded rows in `enrollments` using the same
@@ -147,10 +151,11 @@ The portal routes include authentication and the requested student services:
 | `/administrator/login/` | Administrator sign-in. |
 | `/student/home/` | Student landing page after sign-in. |
 | `/administrator/home/` | Administrator landing page after sign-in. |
-| `/student/profile/` | View or update the signed-in student's name and phone; GPA is calculated from enrollments. |
+| `/student/profile/` | View the signed-in student's details and GPA; upload or remove the profile picture. |
 | `/student/announcements/` | Read announcements stored in the database, newest first. |
 | `/student/requests/` | Submit a request or complaint. |
 | `/student/schedule/` | View recurring class meetings for registered courses. |
+| `/student/courses/` | Register for / drop courses offered to the student's academic year. |
 | `/student/grades/` | View course grades and credit-weighted GPA. |
 | `/student/exams/` | View exams for registered courses; uses the existing `exams` table. |
 | `/student/first-login/` | Set a permanent student password after first sign-in. |
@@ -159,14 +164,28 @@ The portal routes include authentication and the requested student services:
 | `/student/password/verify/` | Verify the one-time code. |
 | `/student/password/reset/` | Set the new password after OTP verification. |
 | `/logout/` | End the portal session (POST only). |
+| `/administrator/requests/` | List student requests/complaints and approve or reject them (status, reviewer and time are stored). |
+| `/administrator/announcements/` | Add, edit and delete announcements (students read the same table). |
+| `/administrator/courses/` | Add, edit and delete courses, including an optional weekly meeting and exam. |
+| `/administrator/offerings/` | Choose the courses available to each academic year. |
+| `/administrator/timetable/` | Create, edit and delete the weekly class timetable (room and instructor clashes are rejected). |
+| `/administrator/exams/` | Create, edit and delete exam dates, times and locations (room clashes are rejected). |
+| `/administrator/students/` | Create students (temporary password shown once), edit name/phone/address, register or drop courses. |
+| `/administrator/grades/` | Student -> course -> grade (0-100); sets Passed/Failed and shows the recalculated GPA. |
+| `/administrator/attendance/` | Student -> course -> date and Present/Absent/Late; saving the same date again updates it. |
 
 Run the app and open `http://127.0.0.1:8000/` to use these Django pages. Opening
 the HTML files directly from File Explorer does not send their forms to Django.
 After successful sign-in, students and administrators are sent to their
 role-specific, authenticated home dashboards. The student request, grades,
 profile, announcements, weekly schedule, exam schedule, and
-password-change pages are backed by Django. Administrator management remains
-a static prototype.
+password-change pages are backed by Django, and so are all administrator
+services listed above. Both roles read and write the same tables, so an
+administrator's change is visible to students on their next page load. GPA is
+never stored; it is always calculated from enrollments (`main/services.py`).
+A grade of 60 or more is a Pass. Saving a grade sets the enrollment status to
+Passed or Failed. Deleting a course also removes its enrollments, grades,
+attendance, meetings and exams.
 The seeded test user `111111` is named `Test Student`; running
 `seed_portal_users` assigns an Egyptian-format phone number if it is blank.
 The command does not create grades, so its GPA remains unavailable until graded
@@ -183,9 +202,14 @@ The login redirects the student to the password form, and the student cannot
 open their portal home until the password is changed. No new schema migration is
 needed for this flag; it is already included in the initial migration.
 
-The development email backend prints OTP messages in the `runserver` terminal.
-It does not send real email. Configure a real email provider before using the
-password-change flow outside local development.
+OTP messages are sent by email only, through the SMTP server configured with
+the `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
+`EMAIL_USE_TLS` and `DEFAULT_FROM_EMAIL` environment variables (see
+`.env.example`). The code is never displayed in the portal or printed to the
+console. If the mail server rejects or cannot be reached, the user is told the
+code could not be sent and the unsent code is discarded. Student emails use
+`STUDENT_EMAIL_DOMAIN` (default `edu.eg.com`); it must be a domain whose
+mailboxes really receive mail, or OTPs cannot be delivered.
 
 ### Provision initial accounts
 

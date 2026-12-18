@@ -1,0 +1,23 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}{{ page_name }} | Northbridge University Portal{% endblock %}
+{% block page_name %}{{ page_name }}{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <p class="page-eyebrow">Confirm deletion</p>
+    <h1 class="page-title">{{ heading }}</h1>
+    <p class="page-desc"><strong>{{ object_label }}</strong></p>
+  </div>
+  <section class="panel">
+    <form class="form panel__body" method="post">
+      {% csrf_token %}
+      <p class="form__error" role="alert">{{ warning }}</p>
+      <div class="form__actions">
+        <button class="btn btn--danger" type="submit">Yes, delete</button>
+        <a class="btn btn--outline" href="{% url cancel_url %}">No, keep it</a>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}
