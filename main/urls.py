@@ -10,6 +10,7 @@ urlpatterns = [
     path("administrator/home/", views.administrator_home, name="administrator_home"),
     path("student/requests/", views.student_request, name="student_request"),
     path("student/profile/", views.student_profile, name="student_profile"),
+    path("student/courses/", views.student_courses, name="student_courses"),
     path("student/grades/", views.student_grades, name="student_grades"),
     path("student/exams/", views.student_exam_schedule, name="student_exam_schedule"),
     path("student/announcements/", views.student_announcements, name="student_announcements"),

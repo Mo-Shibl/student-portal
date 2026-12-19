@@ -22,6 +22,7 @@
           {% if user.role == 'Student' %}
             <li class="sidebar__item"><a class="nav-link" href="{% url 'student_home' %}"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_profile' %}is-active{% endif %}" href="{% url 'student_profile' %}"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
+            <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_courses' %}is-active{% endif %}" href="{% url 'student_courses' %}"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Course Registration</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_announcements' %}is-active{% endif %}" href="{% url 'student_announcements' %}"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_request' %}is-active{% endif %}" href="{% url 'student_request' %}"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
             <li class="sidebar__item"><a class="nav-link {% if request.resolver_match.url_name == 'student_weekly_schedule' %}is-active{% endif %}" href="{% url 'student_weekly_schedule' %}"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
@@ -54,6 +55,10 @@
         <div class="topbar__title">
           <p class="topbar__portal">{% if user.role == 'Student' %}Student Portal{% else %}Administrator Portal{% endif %}</p>
           <p class="topbar__page">{% block page_name %}{% endblock %}</p>
+        </div>
+        <div class="topbar__year">
+          <p class="topbar__year-label">Academic Year</p>
+          <p class="topbar__year-value">2025 / 2026</p>
         </div>
       </header>
       <main class="content">

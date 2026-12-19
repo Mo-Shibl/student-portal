@@ -15,13 +15,15 @@ from django.views.decorators.http import require_POST
 from .models import (
     Announcement,
     ClassSchedule,
+    Course,
     Enrollment,
     Exam,
     PasswordOTP,
     StudentRequest,
     User,
 )
-from .forms import StudentProfileForm
+from .forms import ProfilePictureForm
+from .services import RegistrationError, drop_course, register_student
 from .services import calculate_gpa as _calculate_gpa
 from .services import graded_enrollments as _graded_enrollments
 from .services import gpa_points as _gpa_points  # noqa: F401  (kept for compatibility)
@@ -100,10 +102,27 @@ def student_home(request):
         return redirect("student_login")
     if user.first_login:
         return redirect("student_first_login")
+    registered = {
+        "course__enrollments__student": user,
+        "course__enrollments__status": Enrollment.Status.REGISTERED,
+    }
+    today = timezone.localdate()
+    today_classes = (
+        ClassSchedule.objects.filter(weekday=today.weekday(), **registered)
+        .select_related("course")
+        .order_by("start_time")
+        .distinct()
+    )
+    upcoming_exams = (
+        Exam.objects.filter(exam_date__gte=today, **registered)
+        .select_related("course")
+        .order_by("exam_date", "exam_time")
+        .distinct()[:3]
+    )
     return render(
         request,
         "main/student_home.html",
-        {"user": user},
+        {"user": user, "today_classes": today_classes, "upcoming_exams": upcoming_exams},
     )
 
 
@@ -494,20 +513,27 @@ def student_profile(request):
     if not isinstance(user, User):
         return user
 
-    form = StudentProfileForm(instance=user)
+    # Name, email, phone, address and academic year are administrator-managed:
+    # nothing but the profile picture is ever read from a student's request.
+    error = None
     if request.method == "POST":
-        old_picture = user.profile_picture.name if user.profile_picture else None
-        form = StudentProfileForm(request.POST, request.FILES, instance=user)
-        if form.is_valid():
-            user = form.save(commit=False)
-            if form.cleaned_data["remove_profile_picture"]:
+        if request.POST.get("action") == "remove_picture":
+            if user.profile_picture:
+                user.profile_picture.delete(save=False)
                 user.profile_picture = None
-            user.save()
-            new_picture = user.profile_picture.name if user.profile_picture else None
-            if old_picture and old_picture != new_picture:
-                user.profile_picture.storage.delete(old_picture)
-            messages.success(request, "Your profile information was updated.")
+                user.save(update_fields=["profile_picture"])
+            messages.success(request, "Your profile picture was removed.")
             return redirect("student_profile")
+        form = ProfilePictureForm(request.POST, request.FILES)
+        if form.is_valid():
+            old_picture = user.profile_picture.name if user.profile_picture else None
+            user.profile_picture = form.cleaned_data["profile_picture"]
+            user.save(update_fields=["profile_picture"])
+            if old_picture and old_picture != user.profile_picture.name:
+                user.profile_picture.storage.delete(old_picture)
+            messages.success(request, "Your profile picture was updated.")
+            return redirect("student_profile")
+        error = " ".join(form.errors["profile_picture"])
 
     enrollments = _graded_enrollments(user)
     return render(
@@ -515,10 +541,66 @@ def student_profile(request):
         "main/student_profile.html",
         {
             "user": user,
-            "form": form,
+            "error": error,
             "gpa": _calculate_gpa(enrollments),
             "graded_count": len(enrollments),
         },
+    )
+
+
+def student_courses(request):
+    user = _student_page_user(request)
+    if user is None:
+        return redirect("student_login")
+    if not isinstance(user, User):
+        return user
+
+    if request.method == "POST":
+        try:
+            if request.POST.get("action") == "drop":
+                enrollment_id = request.POST.get("enrollment", "")
+                if not enrollment_id.isdigit():
+                    raise RegistrationError("That registration cannot be dropped.")
+                course = drop_course(user, int(enrollment_id))
+                messages.success(request, f"You dropped {course.course_code}.")
+            else:
+                course_id = request.POST.get("course", "")
+                if not course_id.isdigit():
+                    raise RegistrationError("Choose a course to register for.")
+                course = register_student(user, int(course_id))
+                messages.success(request, f"You are now registered for {course.course_code}.")
+        except RegistrationError as registration_error:
+            messages.error(request, str(registration_error))
+        return redirect("student_courses")
+
+    enrollments = {
+        enrollment.course_id: enrollment
+        for enrollment in Enrollment.objects.filter(student=user)
+    }
+    available = []
+    for course in (
+        Course.objects.select_related("prerequisite_course")
+        .prefetch_related("class_schedules")
+    ):
+        enrollment = enrollments.get(course.pk)
+        available.append(
+            {
+                "course": course,
+                "status": enrollment.status if enrollment else "",
+                "seats_left": max(course.capacity - course.active_enrollment_count(), 0),
+                "meetings": list(course.class_schedules.all()),
+                "can_register": enrollment is None
+                or enrollment.status == Enrollment.Status.DROPPED,
+                "can_drop": enrollment is not None
+                and enrollment.status == Enrollment.Status.REGISTERED
+                and enrollment.grade is None,
+                "enrollment": enrollment,
+            }
+        )
+    return render(
+        request,
+        "main/student_courses.html",
+        {"user": user, "available": available},
     )
 
 

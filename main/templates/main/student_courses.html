@@ -1,0 +1,42 @@
+{% extends "main/portal_base.html" %}
+
+{% block title %}Course Registration | Northbridge University Portal{% endblock %}
+{% block page_name %}Course Registration{% endblock %}
+{% block content %}
+<section class="view-section">
+  <div class="page-head">
+    <p class="page-eyebrow">Student services</p>
+    <h1 class="page-title">Course Registration</h1>
+    <p class="page-desc">Courses offered by the university. Registered courses appear on your Schedule and Exam Schedule.</p>
+  </div>
+  <section class="table-card" aria-label="Available courses">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col" class="table__head">Code</th><th scope="col" class="table__head">Course</th><th scope="col" class="table__head">Credits</th><th scope="col" class="table__head">Prerequisite</th><th scope="col" class="table__head">Class times</th><th scope="col" class="table__head">Seats left</th><th scope="col" class="table__head">Status</th><th scope="col" class="table__head">Action</th></tr></thead>
+        <tbody>
+          {% for item in available %}
+            <tr class="table__row">
+              <th scope="row" class="table__cell table__cell--strong">{{ item.course.course_code }}</th>
+              <td class="table__cell">{{ item.course.course_name }}</td>
+              <td class="table__cell">{{ item.course.credit_hours }}</td>
+              <td class="table__cell">{% if item.course.prerequisite_course %}{{ item.course.prerequisite_course.course_code }}{% else %}None{% endif %}</td>
+              <td class="table__cell">{% for m in item.meetings %}{{ m.get_weekday_display|slice:":3" }} {{ m.start_time|time:"g:i A" }}–{{ m.end_time|time:"g:i A" }}, {{ m.location }}{% if not forloop.last %}<br>{% endif %}{% empty %}To be announced{% endfor %}</td>
+              <td class="table__cell">{{ item.seats_left }} / {{ item.course.capacity }}</td>
+              <td class="table__cell">{% if item.status == "Registered" %}<span class="badge badge--approved">Registered</span>{% elif item.status == "Passed" %}<span class="badge badge--pass">Passed</span>{% elif item.status == "Failed" %}<span class="badge badge--rejected">Failed</span>{% else %}Not registered{% endif %}</td>
+              <td class="table__cell">
+                {% if item.can_register %}
+                  <form method="post">{% csrf_token %}<input type="hidden" name="course" value="{{ item.course.pk }}"><button class="btn btn--primary" type="submit">Register</button></form>
+                {% elif item.can_drop %}
+                  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="drop"><input type="hidden" name="enrollment" value="{{ item.enrollment.pk }}"><button class="btn btn--outline" type="submit">Drop</button></form>
+                {% else %}&mdash;{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="table__cell" colspan="8">No courses have been added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+{% endblock %}

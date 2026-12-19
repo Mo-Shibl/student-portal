@@ -222,12 +222,9 @@ class AuthenticationViewTests(TestCase):
         self.assertContains(response, reverse("student_grades"))
         self.assertContains(response, reverse("student_exam_schedule"))
         self.assertContains(response, reverse("authenticated_password_change"))
-        self.assertNotContains(response, "Course Registration")
+        self.assertNotContains(response, "Register / Drop Courses")
         self.assertNotContains(response, "Grades &amp; Transcript")
-        self.assertNotContains(response, "Today's classes")
-        self.assertNotContains(response, "Upcoming exams")
-        self.assertNotContains(response, "Academic Year")
-        self.assertContains(response, "7 services")
+        self.assertContains(response, "8 services")
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_student_can_reset_password_with_one_time_code(self):
@@ -337,8 +334,6 @@ class StudentServiceViewTests(TestCase):
     def test_student_home_links_every_service_to_django_routes(self):
         response = self.client.get(reverse("student_home"))
 
-        self.assertNotContains(response, "Academic Year")
-        self.assertNotContains(response, "2025 / 2026")
         for route_name in (
             "student_profile",
             "student_announcements",
@@ -353,9 +348,9 @@ class StudentServiceViewTests(TestCase):
         self.assertNotContains(response, "student-courses.html")
         self.assertNotContains(response, "student-schedule.html")
         self.assertNotContains(response, "Browse &amp; Search Courses")
-        self.assertContains(response, "7 services")
-        self.assertNotContains(response, "Course Registration")
-        self.assertEqual(self.client.get("/student/courses/").status_code, 404)
+        self.assertContains(response, "8 services")
+        # Course registration is a student service.
+        self.assertContains(response, f'href="{reverse("student_courses")}"')
 
     def test_student_request_accepts_only_request_or_complaint_and_persists(self):
         response = self.client.post(
@@ -587,8 +582,8 @@ class StudentProfileViewTests(TestCase):
         self.assertContains(response, "3.72 / 4.00")
         self.assertNotContains(response, "202410284")
 
-    def test_student_can_change_phone_and_address_but_not_identity_or_year(self):
-        original = (self.student.full_name, self.student.email, self.student.academic_year)
+    def test_student_cannot_change_name_phone_email_or_year_through_profile(self):
+        original = (self.student.full_name, self.student.phone, self.student.email)
         response = self.client.post(
             reverse("student_profile"),
             {
@@ -596,25 +591,23 @@ class StudentProfileViewTests(TestCase):
                 "phone": "01099999999",
                 "email": "evil@example.com",
                 "academic_year": "4",
-                "address": "  12 Main Street  ",
+                "address": "Somewhere",
             },
         )
-        self.assertRedirects(response, reverse("student_profile"))
+        # Nothing but a picture is accepted, so the request is rejected.
+        self.assertEqual(response.status_code, 200)
         self.student.refresh_from_db()
         self.assertEqual(
-            (self.student.full_name, self.student.email, self.student.academic_year), original
+            (self.student.full_name, self.student.phone, self.student.email), original
         )
-        self.assertEqual(self.student.phone, "01099999999")
-        self.assertEqual(self.student.address, "12 Main Street")
+        self.assertEqual(self.student.address, "")
+        self.assertIsNone(self.student.academic_year)
 
-    def test_profile_form_exposes_contact_fields_and_picture_but_not_identity_fields(self):
+    def test_profile_page_has_no_editable_name_phone_or_email_fields(self):
         response = self.client.get(reverse("student_profile"))
-        for field in ("full_name", "email", "academic_year"):
+        for field in ("full_name", "phone", "email"):
             self.assertNotContains(response, f'name="{field}"')
-        for field in ("phone", "address"):
-            self.assertContains(response, f'name="{field}"')
         self.assertContains(response, 'name="profile_picture"')
-        self.assertContains(response, "Save profile changes")
 
 
 class SeedPortalUsersCommandTests(TestCase):
@@ -1110,15 +1103,12 @@ class AdministratorWorkflowTests(TestCase):
         self.student.refresh_from_db()
         self.assertEqual(self.student.phone, "01299998888")
 
-    def test_student_can_edit_their_phone_and_address(self):
-        response = self.student_client.post(
-            reverse("student_profile"),
-            {"phone": "01000000000", "address": "Maadi, Cairo"},
+    def test_student_cannot_edit_their_phone_only_the_admin_can(self):
+        self.student_client.post(
+            reverse("student_profile"), {"full_name": "Ahmed Hassan", "phone": "01000000000"}
         )
-        self.assertRedirects(response, reverse("student_profile"))
         self.student.refresh_from_db()
-        self.assertEqual(self.student.phone, "01000000000")
-        self.assertEqual(self.student.address, "Maadi, Cairo")
+        self.assertEqual(self.student.phone, "01012345678")
 
     def test_enrollment_enforces_prerequisite_capacity_and_drop(self):
         base = self._course("CS101", capacity=1)
@@ -1301,7 +1291,7 @@ from unittest import mock
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
-from .services import calculate_gpa, student_gpa
+from .services import calculate_gpa, register_student, RegistrationError, student_gpa
 
 TEST_MEDIA_ROOT = tempfile.mkdtemp(prefix="portal-test-media-")
 
@@ -1359,11 +1349,7 @@ class StudentProfileRestrictionTests(PortalTestBase):
     def _upload(self, content, name="me.png", content_type="image/png"):
         return self.student_client.post(
             reverse("student_profile"),
-            {
-                "phone": self.student.phone,
-                "address": self.student.address,
-                "profile_picture": SimpleUploadedFile(name, content, content_type),
-            },
+            {"profile_picture": SimpleUploadedFile(name, content, content_type)},
         )
 
     def test_student_can_upload_replace_and_remove_profile_picture(self):
@@ -1381,14 +1367,7 @@ class StudentProfileRestrictionTests(PortalTestBase):
         self.assertNotEqual(first, second)
         self.assertFalse(self.student.profile_picture.storage.exists(first))
 
-        self.student_client.post(
-            reverse("student_profile"),
-            {
-                "phone": self.student.phone,
-                "address": self.student.address,
-                "remove_profile_picture": "on",
-            },
-        )
+        self.student_client.post(reverse("student_profile"), {"action": "remove_picture"})
         self.student.refresh_from_db()
         self.assertFalse(self.student.profile_picture)
 
@@ -1403,24 +1382,18 @@ class StudentProfileRestrictionTests(PortalTestBase):
         self.student.refresh_from_db()
         self.assertFalse(self.student.profile_picture)
 
-    def test_name_and_email_are_fixed_for_students_but_phone_is_editable(self):
+    def test_name_email_and_phone_are_fixed_for_students(self):
         before = User.objects.get(pk=self.student.pk)
-        response = self.student_client.post(
+        self.student_client.post(
             reverse("student_profile"),
             {
                 "full_name": "New Name", "phone": "01111111111", "email": "x@y.com",
-                "address": "New address",
-                "academic_year": "4",
                 "profile_picture": SimpleUploadedFile("a.png", _image_bytes(), "image/png"),
             },
         )
-        self.assertRedirects(response, reverse("student_profile"))
         after = User.objects.get(pk=self.student.pk)
-        self.assertEqual((after.full_name, after.email),
-                         (before.full_name, before.email))
-        self.assertEqual(after.phone, "01111111111")
-        self.assertEqual(after.address, "New address")
-        self.assertEqual(after.academic_year, before.academic_year)
+        self.assertEqual((after.full_name, after.phone, after.email),
+                         (before.full_name, before.phone, before.email))
         self.assertEqual(after.email, "100231@edu.eg.com")
 
     def test_email_cannot_be_anything_but_the_generated_address(self):
@@ -1454,6 +1427,97 @@ class StudentProfileRestrictionTests(PortalTestBase):
         )
         self.assertIn("academic_year", response.context["form"].errors)
         self.assertFalse(User.objects.filter(user_id="300300").exists())
+
+
+class CourseRegistrationTests(PortalTestBase):
+    def _register(self, course, client=None):
+        return (client or self.student_client).post(
+            reverse("student_courses"), {"course": course.pk}, follow=True
+        )
+
+    def test_student_sees_every_course_the_admin_added_and_later_edits(self):
+        self._course("CS101")
+        self._course("CS301")
+        other = self._student("100300", "Year Three", year=3)
+        for student in (self.student, other):
+            client = self.client_class()
+            self._sign_in(client, student)
+            page = client.get(reverse("student_courses"))
+            self.assertContains(page, "CS101")
+            self.assertContains(page, "CS301")
+
+    def test_student_can_register_and_drop_an_available_course(self):
+        course = self._course("CS101")
+        response = self._register(course)
+        self.assertContains(response, "You are now registered for CS101")
+        enrollment = Enrollment.objects.get(student=self.student, course=course)
+        self.assertEqual(enrollment.status, Enrollment.Status.REGISTERED)
+        self.assertContains(self._register(course), "already registered")
+
+        response = self.student_client.post(
+            reverse("student_courses"),
+            {"action": "drop", "enrollment": enrollment.pk}, follow=True,
+        )
+        self.assertContains(response, "You dropped CS101")
+        enrollment.refresh_from_db()
+        self.assertEqual(enrollment.status, Enrollment.Status.DROPPED)
+        self.assertContains(self._register(course), "You are now registered for CS101")
+        enrollment.refresh_from_db()
+        self.assertEqual(enrollment.status, Enrollment.Status.REGISTERED)
+
+    def test_posting_an_unknown_course_is_rejected_by_the_server(self):
+        for bad in ("abc", "99999", ""):
+            self.student_client.post(reverse("student_courses"), {"course": bad})
+        self.assertFalse(Enrollment.objects.exists())
+
+    def test_prerequisite_capacity_and_time_clash_are_enforced(self):
+        base = self._course("CS101")
+        advanced = self._course("CS201", prerequisite_course=base)
+        self.assertContains(self._register(advanced), "requires CS101 to be passed first")
+        Enrollment.objects.create(
+            student=self.student, course=base, grade=80, status=Enrollment.Status.PASSED
+        )
+        self.assertContains(self._register(advanced), "You are now registered for CS201")
+
+        full = self._course("PH101", capacity=1)
+        Enrollment.objects.create(student=self._student("100400", "Other One"), course=full)
+        self.assertContains(self._register(full), "PH101 is full")
+
+        first = self._course("EN101")
+        second = self._course("EN102")
+        self._meeting(first, weekday=1, start=time(9), end=time(11))
+        self._meeting(second, weekday=1, start=time(10), end=time(12), room="B2")
+        self._register(first)
+        self.assertContains(self._register(second), "meets at the same time as EN101")
+        later = self._course("EN103")
+        self._meeting(later, weekday=1, start=time(11), end=time(13), room="B3")
+        self.assertContains(self._register(later), "You are now registered for EN103")
+
+    def test_completed_courses_cannot_be_registered_again_or_dropped(self):
+        passed = self._course("CS101")
+        Enrollment.objects.create(student=self.student, course=passed, grade=70,
+                                  status=Enrollment.Status.PASSED)
+        self.assertContains(self._register(passed), "already passed")
+        enrollment = Enrollment.objects.get()
+        response = self.student_client.post(
+            reverse("student_courses"), {"action": "drop", "enrollment": enrollment.pk}, follow=True
+        )
+        self.assertContains(response, "cannot be dropped")
+
+    def test_student_cannot_drop_someone_elses_registration(self):
+        course = self._course("CS101")
+        other = self._student("100500", "Other Student")
+        theirs = Enrollment.objects.create(student=other, course=course)
+        self.student_client.post(reverse("student_courses"), {"action": "drop", "enrollment": theirs.pk})
+        theirs.refresh_from_db()
+        self.assertEqual(theirs.status, Enrollment.Status.REGISTERED)
+
+    def test_registration_requires_a_student_session(self):
+        course = self._course("CS101")
+        for client in (self.client_class(), self.admin_client):
+            response = client.post(reverse("student_courses"), {"course": course.pk})
+            self.assertRedirects(response, reverse("student_login"))
+        self.assertFalse(Enrollment.objects.exists())
 
 
 class AdminCourseWorkflowTests(PortalTestBase):
@@ -1494,7 +1558,9 @@ class AdminCourseWorkflowTests(PortalTestBase):
         self.assertEqual(course.class_schedules.count(), 1)
         self.assertEqual(course.exams.count(), 1)
 
-        Enrollment.objects.create(student=self.student, course=course)
+        # Visible in the course list for every student, whatever their year.
+        self.assertContains(self.student_client.get(reverse("student_courses")), "Hall 7")
+        self.student_client.post(reverse("student_courses"), {"course": course.pk})
         outsider = self._student("100600", "Not Enrolled", year=4)
         outsider_client = self.client_class()
         self._sign_in(outsider_client, outsider)
@@ -1531,7 +1597,7 @@ class AdminCourseWorkflowTests(PortalTestBase):
         exams = self.student_client.get(reverse("student_exam_schedule"))
         self.assertContains(exams, "Hall C")
         self.assertNotContains(exams, "Hall A")
-        self.assertContains(self.admin_client.get(reverse("admin_courses")), "Renamed Course")
+        self.assertContains(self.student_client.get(reverse("student_courses")), "Renamed Course")
 
     def test_clearing_the_class_and_exam_fields_removes_them_for_students(self):
         self.admin_client.post(reverse("admin_course_add"), self._data())
@@ -1552,7 +1618,7 @@ class AdminCourseWorkflowTests(PortalTestBase):
         Enrollment.objects.create(student=self.student, course=course)
         self.admin_client.post(reverse("admin_course_delete", args=[course.pk]))
         self.assertFalse(ClassSchedule.objects.exists() or Exam.objects.exists())
-        self.assertNotContains(self.student_client.get(reverse("student_weekly_schedule")), "CS101")
+        self.assertNotContains(self.student_client.get(reverse("student_courses")), "CS101")
 
     def test_course_form_rejects_incomplete_or_clashing_class_and_exam(self):
         first = self._course("CS201")
@@ -1595,7 +1661,7 @@ class AdminCourseWorkflowTests(PortalTestBase):
         self.admin_client.post(url, {"action": "enrollments", "courses": [a.pk]})
         self.assertEqual(Enrollment.objects.count(), 1)
 
-    def test_student_home_shows_only_student_services(self):
+    def test_dashboard_shows_todays_classes_and_upcoming_exams(self):
         course = self._course("CS101")
         Enrollment.objects.create(student=self.student, course=course)
         today = timezone.localdate()
@@ -1603,11 +1669,8 @@ class AdminCourseWorkflowTests(PortalTestBase):
         Exam.objects.create(course=course, exam_date=today + timedelta(days=3),
                             exam_time=time(9), location="Hall Z")
         page = self.student_client.get(reverse("student_home"))
-        self.assertNotContains(page, "Lab 42")
-        self.assertNotContains(page, "Hall Z")
-        self.assertContains(page, "Your services")
-        self.assertNotContains(page, "Today's classes")
-        self.assertNotContains(page, "Upcoming exams")
+        self.assertContains(page, "Lab 42")
+        self.assertContains(page, "Hall Z")
 
     def test_admin_and_student_pages_render(self):
         course = self._course("CS101")
@@ -1618,8 +1681,8 @@ class AdminCourseWorkflowTests(PortalTestBase):
         ):
             with self.subTest(page=name):
                 self.assertEqual(self.admin_client.get(reverse(name, args=args)).status_code, 200)
-        for name in ("student_profile", "student_home", "student_weekly_schedule",
-                     "student_exam_schedule"):
+        for name in ("student_courses", "student_profile", "student_home",
+                     "student_weekly_schedule", "student_exam_schedule"):
             with self.subTest(page=name):
                 self.assertEqual(self.student_client.get(reverse(name)).status_code, 200)
 
