@@ -280,24 +280,53 @@ MAX_PICTURE_BYTES = 2 * 1024 * 1024
 ALLOWED_PICTURE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
-class ProfilePictureForm(forms.Form):
-    """The only profile field a student may change."""
-
+class StudentProfileForm(forms.ModelForm):
     profile_picture = forms.ImageField(
+        required=False,
         error_messages={
-            "required": "Choose a picture to upload.",
             "invalid_image": "Upload a valid JPEG, PNG or WebP image.",
         },
     )
+    remove_profile_picture = forms.BooleanField(required=False)
+
+    class Meta:
+        model = User
+        fields = ["phone", "address", "profile_picture"]
+        widgets = {
+            "phone": forms.TextInput(attrs={**TEXT, "type": "tel"}),
+            "address": forms.Textarea(
+                attrs={"class": "form__input form__textarea", "rows": 3}
+            ),
+        }
 
     def clean_profile_picture(self):
-        picture = self.cleaned_data["profile_picture"]
+        picture = self.cleaned_data.get("profile_picture")
+        if self.files.get(self.add_prefix("profile_picture")) is None:
+            return picture
         if picture.size > MAX_PICTURE_BYTES:
             raise ValidationError("The picture must be 2 MB or smaller.")
         image_format = getattr(getattr(picture, "image", None), "format", None)
         if image_format not in ALLOWED_PICTURE_FORMATS:
             raise ValidationError("Upload a valid JPEG, PNG or WebP image.")
         return picture
+
+    def clean_phone(self):
+        return self.cleaned_data["phone"].strip()
+
+    def clean_address(self):
+        return self.cleaned_data["address"].strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        if (
+            cleaned.get("remove_profile_picture")
+            and self.files.get(self.add_prefix("profile_picture")) is not None
+        ):
+            self.add_error(
+                "profile_picture",
+                "Choose a new picture or remove the current one, not both.",
+            )
+        return cleaned
 
 
 class StudentEditForm(forms.ModelForm):

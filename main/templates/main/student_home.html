@@ -20,7 +20,6 @@
         <ul class="sidebar__list">
           <li class="sidebar__item"><a class="nav-link is-active" href="{% url 'student_home' %}" aria-current="page"><span class="icon icon-home" aria-hidden="true"></span><span class="nav-link__text">Home</span></a></li>
           <li class="sidebar__item"><a class="nav-link" href="{% url 'student_profile' %}"><span class="icon icon-user" aria-hidden="true"></span><span class="nav-link__text">Profile</span></a></li>
-          <li class="sidebar__item"><a class="nav-link" href="{% url 'student_courses' %}"><span class="icon icon-graduation" aria-hidden="true"></span><span class="nav-link__text">Course Registration</span></a></li>
           <li class="sidebar__item"><a class="nav-link" href="{% url 'student_announcements' %}"><span class="icon icon-megaphone" aria-hidden="true"></span><span class="nav-link__text">Announcements</span></a></li>
           <li class="sidebar__item"><a class="nav-link" href="{% url 'student_request' %}"><span class="icon icon-message" aria-hidden="true"></span><span class="nav-link__text">Submit Request / Complaint</span></a></li>
           <li class="sidebar__item"><a class="nav-link" href="{% url 'student_weekly_schedule' %}"><span class="icon icon-calendar" aria-hidden="true"></span><span class="nav-link__text">Schedule</span></a></li>
@@ -46,10 +45,6 @@
           <p class="topbar__portal">Student Portal</p>
           <p class="topbar__page">Home</p>
         </div>
-        <div class="topbar__year">
-          <p class="topbar__year-label">Academic Year</p>
-          <p class="topbar__year-value">2025 / 2026</p>
-        </div>
       </header>
 
       <main class="content" id="student-main-content">
@@ -61,42 +56,22 @@
             <p class="hero__text">Access your academic services and keep your semester on track.</p>
           </section>
 
-          <section class="services" aria-labelledby="today-title">
-            <div class="services__head"><div><p class="page-eyebrow">Your dashboard</p><h2 class="section-title" id="today-title">Today's classes</h2></div></div>
-            <ul class="services__grid">
-              {% for meeting in today_classes %}
-                <li class="service-card"><h3 class="service-card__title">{{ meeting.course.course_code }} · {{ meeting.course.course_name }}</h3><p class="service-card__desc">{{ meeting.start_time|time:"g:i A" }} – {{ meeting.end_time|time:"g:i A" }} · {{ meeting.location }}{% if meeting.instructor %} · {{ meeting.instructor }}{% endif %}</p></li>
-              {% empty %}
-                <li class="service-card"><p class="service-card__desc">No classes today.</p><a class="service-card__link" href="{% url 'student_weekly_schedule' %}">View full schedule<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              {% endfor %}
-            </ul>
-            <div class="services__head"><div><h2 class="section-title">Upcoming exams</h2></div></div>
-            <ul class="services__grid">
-              {% for exam in upcoming_exams %}
-                <li class="service-card"><h3 class="service-card__title">{{ exam.course.course_code }} · {{ exam.course.course_name }}</h3><p class="service-card__desc">{{ exam.exam_date|date:"D, M j, Y" }} at {{ exam.exam_time|time:"g:i A" }} · {{ exam.location }}</p></li>
-              {% empty %}
-                <li class="service-card"><p class="service-card__desc">No upcoming exams for your registered courses.</p><a class="service-card__link" href="{% url 'student_exam_schedule' %}">View exam schedule<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              {% endfor %}
-            </ul>
-          </section>
-
           <section class="services" aria-labelledby="student-services-title">
             <div class="services__head">
               <div>
-                <p class="page-eyebrow">Quick access</p>
+                <p class="page-eyebrow">Student services</p>
                 <h2 class="section-title" id="student-services-title">Your services</h2>
               </div>
-              <p class="services__count">8 services</p>
+              <p class="services__count">7 services</p>
             </div>
             <ul class="services__grid">
               <li class="service-card"><span class="service-card__icon icon icon-user" aria-hidden="true"></span><span class="service-card__number">01</span><h3 class="service-card__title">Profile</h3><p class="service-card__desc">View your details, GPA and profile picture</p><a class="service-card__link" href="{% url 'student_profile' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-graduation" aria-hidden="true"></span><span class="service-card__number">02</span><h3 class="service-card__title">Course Registration</h3><p class="service-card__desc">Register for or drop courses</p><a class="service-card__link" href="{% url 'student_courses' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-megaphone" aria-hidden="true"></span><span class="service-card__number">03</span><h3 class="service-card__title">Announcements</h3><p class="service-card__desc">Read the latest university updates</p><a class="service-card__link" href="{% url 'student_announcements' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-message" aria-hidden="true"></span><span class="service-card__number">04</span><h3 class="service-card__title">Submit Request / Complaint</h3><p class="service-card__desc">Contact the student affairs team</p><a class="service-card__link" href="{% url 'student_request' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-calendar" aria-hidden="true"></span><span class="service-card__number">05</span><h3 class="service-card__title">Schedule</h3><p class="service-card__desc">View your weekly class schedule</p><a class="service-card__link" href="{% url 'student_weekly_schedule' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-calendar" aria-hidden="true"></span><span class="service-card__number">06</span><h3 class="service-card__title">View Exam Schedule</h3><p class="service-card__desc">Check dates and locations for your exams</p><a class="service-card__link" href="{% url 'student_exam_schedule' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-document" aria-hidden="true"></span><span class="service-card__number">07</span><h3 class="service-card__title">Grades</h3><p class="service-card__desc">Review your course grades and GPA</p><a class="service-card__link" href="{% url 'student_grades' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
-              <li class="service-card"><span class="service-card__icon icon icon-user" aria-hidden="true"></span><span class="service-card__number">08</span><h3 class="service-card__title">Change Password</h3><p class="service-card__desc">Secure your account with a new password</p><a class="service-card__link" href="{% url 'authenticated_password_change' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
+              <li class="service-card"><span class="service-card__icon icon icon-megaphone" aria-hidden="true"></span><span class="service-card__number">02</span><h3 class="service-card__title">Announcements</h3><p class="service-card__desc">Read the latest university updates</p><a class="service-card__link" href="{% url 'student_announcements' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
+              <li class="service-card"><span class="service-card__icon icon icon-message" aria-hidden="true"></span><span class="service-card__number">03</span><h3 class="service-card__title">Submit Request / Complaint</h3><p class="service-card__desc">Contact the student affairs team</p><a class="service-card__link" href="{% url 'student_request' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
+              <li class="service-card"><span class="service-card__icon icon icon-calendar" aria-hidden="true"></span><span class="service-card__number">04</span><h3 class="service-card__title">Schedule</h3><p class="service-card__desc">View your weekly class schedule</p><a class="service-card__link" href="{% url 'student_weekly_schedule' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
+              <li class="service-card"><span class="service-card__icon icon icon-calendar" aria-hidden="true"></span><span class="service-card__number">05</span><h3 class="service-card__title">View Exam Schedule</h3><p class="service-card__desc">Check dates and locations for your exams</p><a class="service-card__link" href="{% url 'student_exam_schedule' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
+              <li class="service-card"><span class="service-card__icon icon icon-document" aria-hidden="true"></span><span class="service-card__number">06</span><h3 class="service-card__title">Grades</h3><p class="service-card__desc">Review your course grades and GPA</p><a class="service-card__link" href="{% url 'student_grades' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
+              <li class="service-card"><span class="service-card__icon icon icon-user" aria-hidden="true"></span><span class="service-card__number">07</span><h3 class="service-card__title">Change Password</h3><p class="service-card__desc">Secure your account with a new password</p><a class="service-card__link" href="{% url 'authenticated_password_change' %}">Open service<span class="icon icon-chevron-right" aria-hidden="true"></span></a></li>
             </ul>
           </section>
         </section>

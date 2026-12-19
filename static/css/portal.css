@@ -253,15 +253,12 @@ h1,h2,h3 {
   margin-right:auto
 }
 
-.topbar__portal,.topbar__year-label {
+.topbar__portal {
   font-size:12px;
   color:var(--muted)
 }
-.topbar__page,.topbar__year-value {
+.topbar__page {
   font-weight:600
-}
-.topbar__year {
-  text-align:right
 }
 
 .content {
@@ -893,9 +890,6 @@ dialog::backdrop {
   .topbar {
     padding:12px 16px;
     flex-wrap:wrap
-  }
-  .topbar__year {
-    text-align:left
   }
   .announcement {
     flex-wrap:wrap

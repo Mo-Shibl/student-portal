@@ -9,9 +9,8 @@
   <div class="page-head">
     <p class="page-eyebrow">Student services</p>
     <h1 class="page-title">Profile</h1>
-    <p class="page-desc">Your details are managed by the university administration. You can update your profile picture.</p>
+    <p class="page-desc">Update your contact details and profile picture.</p>
   </div>
-  {% if error %}<p class="form__error" role="alert">{{ error }}</p>{% endif %}
   <section class="profile" aria-label="Profile details">
     <div class="profile__head">
       {% if user.profile_picture %}
@@ -23,7 +22,7 @@
         <h2 class="profile__name">{{ user.full_name }}</h2>
         <p class="profile__meta">Student account{% if user.academic_year %} · Year {{ user.academic_year }}{% endif %}</p>
       </div>
-      <button type="button" class="btn btn--outline-light" id="edit-profile-btn"><span class="icon icon-edit" aria-hidden="true"></span>Change picture</button>
+      <button type="button" class="btn btn--outline-light" id="edit-profile-btn"><span class="icon icon-edit" aria-hidden="true"></span>Edit profile info</button>
     </div>
     <dl class="profile__grid">
       <div class="profile__item"><dt class="profile__label">Full name</dt><dd class="profile__value" id="profile-name">{{ user.full_name }}</dd></div>
@@ -34,29 +33,40 @@
       <div class="profile__item"><dt class="profile__label">Phone</dt><dd class="profile__value">{% if user.phone %}{{ user.phone }}{% else %}Not provided{% endif %}</dd></div>
       <div class="profile__item"><dt class="profile__label">GPA</dt><dd class="profile__value profile__value--gpa">{% if gpa is not None %}{{ gpa|floatformat:2 }} / 4.00{% else %}No graded courses yet{% endif %}</dd></div>
     </dl>
-    <p class="form__help">Name, email, phone and address can only be changed by an administrator. Your GPA is calculated automatically from your graded courses{% if graded_count %} ({{ graded_count }} course{{ graded_count|pluralize }}){% endif %}.</p>
+    <p class="form__help">Your name, email and academic year are managed by the university. Your GPA is calculated automatically from your graded courses{% if graded_count %} ({{ graded_count }} course{{ graded_count|pluralize }}){% endif %}.</p>
   </section>
 
-  <dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title">
+  <dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title"{% if form.errors %} open{% endif %}>
     <form class="form" method="post" enctype="multipart/form-data">
       {% csrf_token %}
-      <h2 class="dialog__title" id="edit-profile-title">Profile picture</h2>
+      <h2 class="dialog__title" id="edit-profile-title">Edit profile information</h2>
+      {% for error in form.non_field_errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
       <div class="form__group">
-        <label class="form__label" for="edit-picture">Choose a JPEG, PNG or WebP image (max 2 MB)</label>
-        <input class="form__input" type="file" id="edit-picture" name="profile_picture" accept="image/jpeg,image/png,image/webp" required>
+        <label class="form__label" for="{{ form.phone.id_for_label }}">Phone number</label>
+        {{ form.phone }}
+        {% for error in form.phone.errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
       </div>
+      <div class="form__group">
+        <label class="form__label" for="{{ form.address.id_for_label }}">Address</label>
+        {{ form.address }}
+        {% for error in form.address.errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form__group">
+        <label class="form__label" for="{{ form.profile_picture.id_for_label }}">Profile picture (JPEG, PNG or WebP; max 2 MB)</label>
+        {{ form.profile_picture }}
+        {% for error in form.profile_picture.errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      {% if user.profile_picture %}
+        <div class="form__group">
+          <label class="form__label">{{ form.remove_profile_picture }} Remove current picture</label>
+          {% for error in form.remove_profile_picture.errors %}<p class="form__error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
       <div class="form__actions">
-        <button class="btn btn--primary" type="submit">Upload picture</button>
+        <button class="btn btn--primary" type="submit">Save profile changes</button>
         <button class="btn btn--outline" type="button" id="edit-profile-cancel">Cancel</button>
       </div>
     </form>
-    {% if user.profile_picture %}
-    <form class="form" method="post" style="margin-top:1rem">
-      {% csrf_token %}
-      <input type="hidden" name="action" value="remove_picture">
-      <button class="btn btn--danger" type="submit">Remove current picture</button>
-    </form>
-    {% endif %}
   </dialog>
 </section>
 {% endblock %}

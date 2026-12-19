@@ -18,13 +18,12 @@ This is a development prototype, not a production deployment configuration.
   automatically calculated GPA. Only the profile picture can be changed by the
   student; name, phone, address and academic year are edited by an administrator.
   Student emails are generated from the student ID and cannot be edited.
-- **Course registration** - students register for and drop courses from the
-  course catalog (prerequisite, seat and time-clash rules are enforced on the
-  server).
+- **Course registration** - administrators manage student enrollments; students
+  can view their assigned courses on the Schedule, Exam Schedule and Grades pages.
 - **Administrator tools** - Manage Courses (each course is added or edited
   together with its weekly class and exam, which students see on their
-  Course Registration, Schedule and Exam Schedule pages), plus students,
-  grades, attendance, announcements and requests pages.
+  Schedule and Exam Schedule pages), plus student enrollments, grades,
+  attendance, announcements and requests pages.
 - **GPA** - calculated on every page load from enrollment grades
   (credit-hour weighted, 4.0 scale); never stored.
 - **OTP** - every one-time password is emailed to the user's registered

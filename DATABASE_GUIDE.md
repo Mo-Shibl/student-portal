@@ -154,7 +154,6 @@ The portal routes include authentication and the requested student services:
 | `/student/announcements/` | Read announcements stored in the database, newest first. |
 | `/student/requests/` | Submit a request or complaint. |
 | `/student/schedule/` | View recurring class meetings for registered courses. |
-| `/student/courses/` | Register for / drop courses from the catalog. |
 | `/student/grades/` | View course grades and credit-weighted GPA. |
 | `/student/exams/` | View exams for registered courses; uses the existing `exams` table. |
 | `/student/first-login/` | Set a permanent student password after first sign-in. |
