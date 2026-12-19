@@ -277,13 +277,12 @@ class AuthenticationViewTests(TestCase):
         self.assertRedirects(response, reverse("password_change_request"))
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_authenticated_password_change_reuses_otp_flow_for_student_and_admin(self):
+    def test_authenticated_password_change_reuses_otp_flow_for_students_only(self):
         self.student.first_login = False
         self.student.save(update_fields=["first_login"])
 
         for user, role, home_name, new_password in (
             (self.student, User.Role.STUDENT, "student_home", "StudentNewPassword!234"),
-            (self.admin, User.Role.ADMINISTRATOR, "administrator_home", "AdminNewPassword!234"),
         ):
             with self.subTest(role=role):
                 mail.outbox.clear()
@@ -350,7 +349,7 @@ class StudentServiceViewTests(TestCase):
         self.assertNotContains(response, "student-schedule.html")
         self.assertNotContains(response, "Browse &amp; Search Courses")
         self.assertContains(response, "8 services")
-        # Course registration (restricted to the student's academic year) is a student service.
+        # Course registration is a student service.
         self.assertContains(response, f'href="{reverse("student_courses")}"')
 
     def test_student_request_accepts_only_request_or_complaint_and_persists(self):
@@ -1262,8 +1261,8 @@ class AdministratorWorkflowTests(TestCase):
 
 
 class AdministratorPasswordTests(TestCase):
-    def test_admin_login_and_authenticated_password_change_persist(self):
-        admin = User.objects.create_user(
+    def test_admin_can_log_in(self):
+        User.objects.create_user(
             user_id="900002", full_name="Dalia", password="AdminPassword123!",
             role=User.Role.ADMINISTRATOR, email="dalia@example.edu",
         )
@@ -1271,28 +1270,6 @@ class AdministratorPasswordTests(TestCase):
             reverse("administrator_login"), {"admin_id": "900002", "password": "AdminPassword123!"}
         )
         self.assertRedirects(response, reverse("administrator_home"))
-        with override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
-            self.client.post(reverse("authenticated_password_change"))
-            code = re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
-        self.client.post(reverse("verify_password_otp"), {"otp": code})
-        response = self.client.post(
-            reverse("reset_student_password"),
-            {"new_password": "Changed#Admin42", "confirm_password": "Changed#Admin42"},
-        )
-        self.assertRedirects(response, reverse("administrator_home"), fetch_redirect_response=False)
-        self.assertContains(self.client.get(reverse("administrator_home")), "Your password has been updated.")
-        admin.refresh_from_db()
-        self.assertTrue(admin.check_password("Changed#Admin42"))
-        fresh = self.client_class()
-        self.assertEqual(
-            fresh.post(reverse("administrator_login"),
-                       {"admin_id": "900002", "password": "AdminPassword123!"}).status_code, 200)
-        self.assertRedirects(
-            fresh.post(reverse("administrator_login"),
-                       {"admin_id": "900002", "password": "Changed#Admin42"}),
-            reverse("administrator_home"),
-        )
-
 
 class GradeRuleTests(TestCase):
     def test_pass_mark_and_result_helpers(self):
@@ -1314,7 +1291,6 @@ from unittest import mock
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
-from .models import CourseOffering
 from .services import calculate_gpa, register_student, RegistrationError, student_gpa
 
 TEST_MEDIA_ROOT = tempfile.mkdtemp(prefix="portal-test-media-")
@@ -1350,14 +1326,11 @@ class PortalTestBase(TestCase):
         session["portal_role"] = user.role
         session.save()
 
-    def _course(self, code="CS101", credits=3, years=(1,), capacity=30, **extra):
-        course = Course.objects.create(
+    def _course(self, code="CS101", credits=3, capacity=30, **extra):
+        return Course.objects.create(
             course_code=code, course_name=f"Course {code}", credit_hours=credits,
             capacity=capacity, **extra,
         )
-        for year in years:
-            CourseOffering.objects.create(course=course, academic_year=year)
-        return course
 
     def _meeting(self, course, weekday=0, start=time(9), end=time(11), room="A1", instructor=""):
         return ClassSchedule.objects.create(
@@ -1462,23 +1435,16 @@ class CourseRegistrationTests(PortalTestBase):
             reverse("student_courses"), {"course": course.pk}, follow=True
         )
 
-    def test_student_only_sees_courses_for_their_academic_year(self):
-        mine = self._course("CS101", years=(1,))
-        both = self._course("MA101", years=(1, 2))
-        other = self._course("CS301", years=(3,))
-        unassigned = self._course("XX999", years=())
-        page = self.student_client.get(reverse("student_courses"))
-        self.assertContains(page, "CS101")
-        self.assertContains(page, "MA101")
-        self.assertNotContains(page, "CS301")
-        self.assertNotContains(page, "XX999")
-
-        year3 = self._student("100300", "Year Three", year=3)
-        client = self.client_class()
-        self._sign_in(client, year3)
-        page = client.get(reverse("student_courses"))
-        self.assertContains(page, "CS301")
-        self.assertNotContains(page, "CS101")
+    def test_student_sees_every_course_the_admin_added_and_later_edits(self):
+        self._course("CS101")
+        self._course("CS301")
+        other = self._student("100300", "Year Three", year=3)
+        for student in (self.student, other):
+            client = self.client_class()
+            self._sign_in(client, student)
+            page = client.get(reverse("student_courses"))
+            self.assertContains(page, "CS101")
+            self.assertContains(page, "CS301")
 
     def test_student_can_register_and_drop_an_available_course(self):
         course = self._course("CS101")
@@ -1499,11 +1465,7 @@ class CourseRegistrationTests(PortalTestBase):
         enrollment.refresh_from_db()
         self.assertEqual(enrollment.status, Enrollment.Status.REGISTERED)
 
-    def test_posting_a_course_from_another_year_is_rejected_by_the_server(self):
-        hidden = self._course("CS301", years=(3,))
-        response = self._register(hidden)
-        self.assertContains(response, "not available for your academic year")
-        self.assertFalse(Enrollment.objects.exists())
+    def test_posting_an_unknown_course_is_rejected_by_the_server(self):
         for bad in ("abc", "99999", ""):
             self.student_client.post(reverse("student_courses"), {"course": bad})
         self.assertFalse(Enrollment.objects.exists())
@@ -1550,15 +1512,6 @@ class CourseRegistrationTests(PortalTestBase):
         theirs.refresh_from_db()
         self.assertEqual(theirs.status, Enrollment.Status.REGISTERED)
 
-    def test_student_without_academic_year_cannot_register(self):
-        course = self._course("CS101")
-        self.student.academic_year = None
-        self.student.save(update_fields=["academic_year"])
-        with self.assertRaises(RegistrationError):
-            register_student(self.student, course.pk)
-        page = self.student_client.get(reverse("student_courses"))
-        self.assertContains(page, "academic year has not been set")
-
     def test_registration_requires_a_student_session(self):
         course = self._course("CS101")
         for client in (self.client_class(), self.admin_client):
@@ -1567,133 +1520,146 @@ class CourseRegistrationTests(PortalTestBase):
         self.assertFalse(Enrollment.objects.exists())
 
 
-class AdminAcademicScheduleTests(PortalTestBase):
-    def test_admin_assigns_courses_to_each_year_and_students_see_them(self):
-        course = self._course("CS101", years=())
-        self.assertNotContains(self.student_client.get(reverse("student_courses")), "CS101")
+class AdminCourseWorkflowTests(PortalTestBase):
+    """Class timetable and exam schedule are managed inside Manage Courses."""
 
-        response = self.admin_client.post(
-            reverse("admin_offerings"), {"year": "1", "courses": [course.pk]}
-        )
-        self.assertRedirects(response, f"{reverse('admin_offerings')}?year=1")
-        self.assertTrue(CourseOffering.objects.filter(course=course, academic_year=1).exists())
-        self.assertContains(self.student_client.get(reverse("student_courses")), "CS101")
+    def _data(self, **over):
+        data = {"course_code": "CS101", "course_name": "Intro", "credit_hours": 3,
+                "capacity": 30, "prerequisite_course": "", "weekday": 2,
+                "start_time": "10:00", "end_time": "12:00", "location": "Hall 7",
+                "instructor": "Dr. Mona", "exam_date": "2030-01-10",
+                "exam_time": "09:30", "exam_location": "Hall A"}
+        data.update(over)
+        return data
 
-        self.admin_client.post(reverse("admin_offerings"), {"year": "1"})
-        self.assertFalse(CourseOffering.objects.exists())
-        self.assertNotContains(self.student_client.get(reverse("student_courses")), "CS101")
+    def test_separate_timetable_exam_and_availability_pages_are_gone(self):
+        from django.urls import NoReverseMatch
+        for name in ("admin_offerings", "admin_timetable", "admin_timetable_add",
+                     "admin_exams", "admin_exam_add"):
+            with self.assertRaises(NoReverseMatch):
+                reverse(name)
+        for path in ("offerings", "timetable", "exams"):
+            self.assertEqual(self.admin_client.get(f"/administrator/{path}/").status_code, 404)
+        home = self.admin_client.get(reverse("administrator_home"))
+        for gone in ("Course Availability", "Class Timetable", "Exam Schedule"):
+            self.assertNotContains(home, gone)
+        self.assertContains(home, "6 services")
+        self.assertNotContains(home, "Change Password")
+        self.assertNotContains(home, reverse("authenticated_password_change"))
+        self.assertRedirects(self.admin_client.get(reverse("authenticated_password_change")),
+                             reverse("administrator_home"))
+        self.assertRedirects(self.admin_client.post(reverse("authenticated_password_change")),
+                             reverse("administrator_home"))
 
-    def test_offering_pages_are_admin_only_and_validate_the_year(self):
-        for name in ("admin_offerings", "admin_timetable", "admin_exams",
-                     "admin_timetable_add", "admin_exam_add"):
-            self.assertRedirects(self.student_client.get(reverse(name)), reverse("administrator_login"))
-            self.assertRedirects(self.client_class().get(reverse(name)), reverse("administrator_login"))
-        course = self._course("CS101", years=())
-        self.admin_client.post(reverse("admin_offerings"), {"year": "99", "courses": [course.pk]})
-        self.admin_client.post(reverse("admin_offerings"), {"year": "x", "courses": [course.pk]})
-        self.assertFalse(CourseOffering.objects.exists())
-        self.assertContains(self.admin_client.get(reverse("admin_offerings") + "?year=2"), "Year 2 courses")
+    def test_admin_adds_course_with_class_and_exam_and_students_see_them(self):
+        response = self.admin_client.post(reverse("admin_course_add"), self._data())
+        self.assertRedirects(response, reverse("admin_courses"))
+        course = Course.objects.get(course_code="CS101")
+        self.assertEqual(course.class_schedules.count(), 1)
+        self.assertEqual(course.exams.count(), 1)
 
-    def test_student_cannot_post_admin_schedule_changes(self):
-        course = self._course("CS101")
-        data = {"course": course.pk, "weekday": 0, "start_time": "09:00",
-                "end_time": "10:00", "location": "A1", "instructor": ""}
-        self.student_client.post(reverse("admin_timetable_add"), data)
-        self.student_client.post(reverse("admin_offerings"), {"year": "1"})
-        self.student_client.post(
-            reverse("admin_exam_add"),
-            {"course": course.pk, "exam_date": "2030-01-10", "exam_time": "09:00", "location": "H1"},
-        )
-        self.assertFalse(ClassSchedule.objects.exists())
-        self.assertFalse(Exam.objects.exists())
-        self.assertTrue(CourseOffering.objects.exists())
-
-    def test_timetable_created_by_admin_appears_for_registered_students_only(self):
-        course = self._course("CS101")
-        Enrollment.objects.create(student=self.student, course=course)
-        outsider = self._student("100600", "Not Enrolled")
+        # Visible in the course list for every student, whatever their year.
+        self.assertContains(self.student_client.get(reverse("student_courses")), "Hall 7")
+        self.student_client.post(reverse("student_courses"), {"course": course.pk})
+        outsider = self._student("100600", "Not Enrolled", year=4)
         outsider_client = self.client_class()
         self._sign_in(outsider_client, outsider)
 
-        response = self.admin_client.post(
-            reverse("admin_timetable_add"),
-            {"course": course.pk, "weekday": 2, "start_time": "10:00", "end_time": "12:00",
-             "location": "Hall 7", "instructor": "Dr. Mona"},
-        )
-        self.assertRedirects(response, reverse("admin_timetable"))
-        page = self.student_client.get(reverse("student_weekly_schedule"))
+        schedule = self.student_client.get(reverse("student_weekly_schedule"))
         for expected in ("CS101", "Wednesday", "Hall 7", "Dr. Mona", "10:00 AM"):
-            self.assertContains(page, expected)
+            self.assertContains(schedule, expected)
+        exams = self.student_client.get(reverse("student_exam_schedule"))
+        for expected in ("Hall A", "9:30 AM"):
+            self.assertContains(exams, expected)
         self.assertNotContains(outsider_client.get(reverse("student_weekly_schedule")), "Hall 7")
+        self.assertNotContains(outsider_client.get(reverse("student_exam_schedule")), "Hall A")
 
-        meeting = ClassSchedule.objects.get()
-        self.admin_client.post(
-            reverse("admin_timetable_edit", args=[meeting.pk]),
-            {"course": course.pk, "weekday": 3, "start_time": "13:00", "end_time": "15:00",
-             "location": "Hall 9", "instructor": "Dr. Mona"},
-        )
-        page = self.student_client.get(reverse("student_weekly_schedule"))
-        self.assertContains(page, "Thursday")
-        self.assertNotContains(page, "Hall 7")
+        listing = self.admin_client.get(reverse("admin_courses"))
+        self.assertContains(listing, "Hall 7")
+        self.assertContains(listing, "Hall A")
 
-        self.admin_client.post(reverse("admin_timetable_delete", args=[meeting.pk]))
-        self.assertFalse(ClassSchedule.objects.exists())
-        self.assertNotContains(self.student_client.get(reverse("student_weekly_schedule")), "Hall 9")
-
-    def test_timetable_rejects_bad_times_and_room_or_instructor_clashes(self):
-        a, b = self._course("CS101"), self._course("CS102")
-        self._meeting(a, weekday=0, start=time(9), end=time(11), room="A1", instructor="Dr. Mona")
-        url = reverse("admin_timetable_add")
-
-        def post(**over):
-            data = {"course": b.pk, "weekday": 0, "start_time": "10:00", "end_time": "12:00",
-                    "location": "B2", "instructor": "Dr. Other"}
-            data.update(over)
-            return self.admin_client.post(url, data)
-
-        self.assertContains(post(start_time="12:00", end_time="10:00"), "must end after")
-        self.assertContains(post(location="a1"), "Room A1 is already used")
-        self.assertContains(post(instructor="dr. mona"), "already teaches CS101")
-        self.assertEqual(ClassSchedule.objects.count(), 1)
-        self.assertRedirects(post(start_time="11:00", end_time="12:00", location="A1"),
-                             reverse("admin_timetable"))
-        self.assertEqual(ClassSchedule.objects.count(), 2)
-
-    def test_exam_schedule_is_managed_by_admin_and_shown_to_registered_students(self):
-        course = self._course("CS101")
-        other = self._course("CS102")
+    def test_editing_the_course_updates_what_students_see(self):
+        self.admin_client.post(reverse("admin_course_add"), self._data())
+        course = Course.objects.get()
         Enrollment.objects.create(student=self.student, course=course)
-        response = self.admin_client.post(
-            reverse("admin_exam_add"),
-            {"course": course.pk, "exam_date": "2030-01-10", "exam_time": "09:30", "location": "Hall A"},
-        )
-        self.assertRedirects(response, reverse("admin_exams"))
         self.admin_client.post(
-            reverse("admin_exam_add"),
-            {"course": other.pk, "exam_date": "2030-01-11", "exam_time": "09:30", "location": "Hall B"},
+            reverse("admin_course_edit", args=[course.pk]),
+            self._data(course_name="Renamed Course", weekday=3, start_time="13:00",
+                       end_time="15:00", location="Hall 9",
+                       exam_date="2030-02-01", exam_time="14:00", exam_location="Hall C"),
         )
-        page = self.student_client.get(reverse("student_exam_schedule"))
-        self.assertContains(page, "Hall A")
-        self.assertContains(page, "9:30 AM")
-        self.assertNotContains(page, "Hall B")
+        self.assertEqual(ClassSchedule.objects.count(), 1)
+        self.assertEqual(Exam.objects.count(), 1)
+        schedule = self.student_client.get(reverse("student_weekly_schedule"))
+        self.assertContains(schedule, "Thursday")
+        self.assertContains(schedule, "Hall 9")
+        self.assertNotContains(schedule, "Hall 7")
+        exams = self.student_client.get(reverse("student_exam_schedule"))
+        self.assertContains(exams, "Hall C")
+        self.assertNotContains(exams, "Hall A")
+        self.assertContains(self.student_client.get(reverse("student_courses")), "Renamed Course")
 
-        clash = self.admin_client.post(
-            reverse("admin_exam_add"),
-            {"course": other.pk, "exam_date": "2030-01-10", "exam_time": "09:30", "location": "hall a"},
-        )
-        self.assertContains(clash, "already hosts")
-        self.assertEqual(Exam.objects.count(), 2)
+    def test_clearing_the_class_and_exam_fields_removes_them_for_students(self):
+        self.admin_client.post(reverse("admin_course_add"), self._data())
+        course = Course.objects.get()
+        Enrollment.objects.create(student=self.student, course=course)
+        blank = self._data(weekday="", start_time="", end_time="", location="",
+                           instructor="", exam_date="", exam_time="", exam_location="")
+        response = self.admin_client.post(reverse("admin_course_edit", args=[course.pk]), blank)
+        self.assertRedirects(response, reverse("admin_courses"))
+        self.assertFalse(ClassSchedule.objects.exists())
+        self.assertFalse(Exam.objects.exists())
+        self.assertNotContains(self.student_client.get(reverse("student_weekly_schedule")), "Hall 7")
+        self.assertNotContains(self.student_client.get(reverse("student_exam_schedule")), "Hall A")
 
-        exam = Exam.objects.get(course=course)
-        self.admin_client.post(
-            reverse("admin_exam_edit", args=[exam.pk]),
-            {"course": course.pk, "exam_date": "2030-02-01", "exam_time": "14:00", "location": "Hall C"},
-        )
-        page = self.student_client.get(reverse("student_exam_schedule"))
-        self.assertContains(page, "Hall C")
-        self.assertNotContains(page, "Hall A")
-        self.admin_client.post(reverse("admin_exam_delete", args=[exam.pk]))
-        self.assertNotContains(self.student_client.get(reverse("student_exam_schedule")), "Hall C")
+    def test_deleting_a_course_removes_its_class_and_exam_for_students(self):
+        self.admin_client.post(reverse("admin_course_add"), self._data())
+        course = Course.objects.get()
+        Enrollment.objects.create(student=self.student, course=course)
+        self.admin_client.post(reverse("admin_course_delete", args=[course.pk]))
+        self.assertFalse(ClassSchedule.objects.exists() or Exam.objects.exists())
+        self.assertNotContains(self.student_client.get(reverse("student_courses")), "CS101")
+
+    def test_course_form_rejects_incomplete_or_clashing_class_and_exam(self):
+        first = self._course("CS201")
+        self._meeting(first, weekday=2, start=time(9), end=time(11), room="Hall 7", instructor="Dr. Mona")
+        Exam.objects.create(course=first, exam_date=date(2030, 1, 10), exam_time=time(9, 30),
+                            location="Hall A")
+        url = reverse("admin_course_add")
+        self.assertContains(self.admin_client.post(url, self._data(end_time="")), "Complete the weekday")
+        self.assertContains(self.admin_client.post(url, self._data(start_time="12:00", end_time="10:00")),
+                            "must end after")
+        self.assertContains(self.admin_client.post(url, self._data(location="hall 7")),
+                            "Room Hall 7 is already used by CS201")
+        self.assertContains(self.admin_client.post(url, self._data(location="B2", instructor="dr. mona")),
+                            "already teaches CS201")
+        self.assertContains(self.admin_client.post(url, self._data(location="B2", instructor="X",
+                                                                   exam_location="hall a")),
+                            "already hosts")
+        self.assertContains(self.admin_client.post(url, self._data(exam_time="")), "Complete the exam")
+        self.assertFalse(Course.objects.filter(course_code="CS101").exists())
+        # A course may keep its own room/time when it is edited.
+        self.admin_client.post(reverse("admin_course_edit", args=[first.pk]),
+                               self._data(course_code="CS201", location="Hall 7", instructor="Dr. Mona"))
+        self.assertEqual(Course.objects.get(pk=first.pk).class_schedules.get().start_time, time(10))
+
+    def test_course_pages_are_admin_only_and_students_cannot_post_changes(self):
+        for name in ("admin_courses", "admin_course_add"):
+            self.assertRedirects(self.student_client.get(reverse(name)), reverse("administrator_login"))
+            self.assertRedirects(self.client_class().get(reverse(name)), reverse("administrator_login"))
+        self.student_client.post(reverse("admin_course_add"), self._data())
+        self.assertFalse(Course.objects.exists())
+
+    def test_admin_registration_applies_the_same_timetable_rule_as_students(self):
+        a, b = self._course("CS101"), self._course("CS102")
+        self._meeting(a, weekday=0, start=time(9), end=time(11), room="A1")
+        self._meeting(b, weekday=0, start=time(10), end=time(12), room="B1")
+        url = reverse("admin_student_edit", args=[self.student.user_id])
+        response = self.admin_client.post(url, {"action": "enrollments", "courses": [a.pk, b.pk]})
+        self.assertContains(response, "meets at the same time")
+        self.assertFalse(Enrollment.objects.exists())
+        self.admin_client.post(url, {"action": "enrollments", "courses": [a.pk]})
+        self.assertEqual(Enrollment.objects.count(), 1)
 
     def test_dashboard_shows_todays_classes_and_upcoming_exams(self):
         course = self._course("CS101")
@@ -1706,32 +1672,19 @@ class AdminAcademicScheduleTests(PortalTestBase):
         self.assertContains(page, "Lab 42")
         self.assertContains(page, "Hall Z")
 
-    def test_every_new_admin_and_student_page_renders(self):
+    def test_admin_and_student_pages_render(self):
         course = self._course("CS101")
-        meeting = self._meeting(course)
-        exam = Exam.objects.create(course=course, exam_date=date(2030, 1, 1),
-                                   exam_time=time(9), location="H")
+        self._meeting(course)
         for name, args in (
-            ("admin_offerings", []), ("admin_timetable", []), ("admin_timetable_add", []),
-            ("admin_timetable_edit", [meeting.pk]), ("admin_timetable_delete", [meeting.pk]),
-            ("admin_exams", []), ("admin_exam_add", []), ("admin_exam_edit", [exam.pk]),
-            ("admin_exam_delete", [exam.pk]), ("admin_courses", []), ("admin_students", []),
-            ("administrator_home", []),
+            ("admin_courses", []), ("admin_course_add", []), ("admin_course_edit", [course.pk]),
+            ("admin_course_delete", [course.pk]), ("admin_students", []), ("administrator_home", []),
         ):
             with self.subTest(page=name):
                 self.assertEqual(self.admin_client.get(reverse(name, args=args)).status_code, 200)
-        for name in ("student_courses", "student_profile", "student_home"):
+        for name in ("student_courses", "student_profile", "student_home",
+                     "student_weekly_schedule", "student_exam_schedule"):
             with self.subTest(page=name):
                 self.assertEqual(self.student_client.get(reverse(name)).status_code, 200)
-
-    def test_migration_backfill_logic_keeps_existing_registrations_offered(self):
-        # Mirrors migration 0005: an enrolled course is offered to the student's year.
-        course = self._course("CS101", years=())
-        Enrollment.objects.create(student=self.student, course=course)
-        from importlib import import_module
-        from django.apps import apps
-        import_module("main.migrations.0005_backfill_academic_years").backfill(apps, None)
-        self.assertTrue(CourseOffering.objects.filter(course=course, academic_year=1).exists())
 
 
 class GPACalculationTests(PortalTestBase):
@@ -1836,8 +1789,8 @@ class OTPEmailDeliveryTests(PortalTestBase):
         self.assertTrue(otp.verify_code(codes[0]) or codes[0] == codes[1])
         self.assertTrue(other.password_otps.get().verify_code(codes[1]))
 
-    def test_authenticated_student_and_admin_otps_are_emailed_with_confirmation(self):
-        for client, user in ((self.student_client, self.student), (self.admin_client, self.admin)):
+    def test_authenticated_student_otp_is_emailed_with_confirmation(self):
+        for client, user in ((self.student_client, self.student),):
             mail.outbox.clear()
             response = client.post(reverse("authenticated_password_change"), follow=True)
             self.assertEqual(mail.outbox[0].to, [user.email])

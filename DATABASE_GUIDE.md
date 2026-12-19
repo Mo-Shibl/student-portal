@@ -15,8 +15,7 @@ their MySQL tables, and how to inspect and query them from VS Code.
 | `attendance` | Attendance entries for an enrollment. Duplicate entries for the same enrollment and date are prevented. |
 | `announcements` | Announcements authored by an administrator. |
 | `requests` | Student requests or complaints, with subject, details, status, and optional administrator reviewer/review time. |
-| `course_offerings` | Which courses are open to which academic year (unique course + year). Students can only see and register for courses offered to their `users.academic_year`. |
-| `exams` | Exam date, time, and location for a course. This existing table powers the student exam schedule. |
+| `exams` | Exam date, time, and location for a course. Managed from the course form; powers the student exam schedule. |
 
 ### Implementation notes
 
@@ -155,21 +154,18 @@ The portal routes include authentication and the requested student services:
 | `/student/announcements/` | Read announcements stored in the database, newest first. |
 | `/student/requests/` | Submit a request or complaint. |
 | `/student/schedule/` | View recurring class meetings for registered courses. |
-| `/student/courses/` | Register for / drop courses offered to the student's academic year. |
+| `/student/courses/` | Register for / drop courses from the catalog. |
 | `/student/grades/` | View course grades and credit-weighted GPA. |
 | `/student/exams/` | View exams for registered courses; uses the existing `exams` table. |
 | `/student/first-login/` | Set a permanent student password after first sign-in. |
 | `/student/password/change/` | Request a student password-change OTP. |
-| `/password/change/` | Start an authenticated student or administrator password change. |
+| `/password/change/` | Start an authenticated student password change (not available to administrators). |
 | `/student/password/verify/` | Verify the one-time code. |
 | `/student/password/reset/` | Set the new password after OTP verification. |
 | `/logout/` | End the portal session (POST only). |
 | `/administrator/requests/` | List student requests/complaints and approve or reject them (status, reviewer and time are stored). |
 | `/administrator/announcements/` | Add, edit and delete announcements (students read the same table). |
-| `/administrator/courses/` | Add, edit and delete courses, including an optional weekly meeting and exam. |
-| `/administrator/offerings/` | Choose the courses available to each academic year. |
-| `/administrator/timetable/` | Create, edit and delete the weekly class timetable (room and instructor clashes are rejected). |
-| `/administrator/exams/` | Create, edit and delete exam dates, times and locations (room clashes are rejected). |
+| `/administrator/courses/` | Add, edit and delete courses together with their weekly class (room and instructor clashes are rejected) and exam (room clashes are rejected). Clearing the class or exam fields removes it. |
 | `/administrator/students/` | Create students (temporary password shown once), edit name/phone/address, register or drop courses. |
 | `/administrator/grades/` | Student -> course -> grade (0-100); sets Passed/Failed and shows the recalculated GPA. |
 | `/administrator/attendance/` | Student -> course -> date and Present/Absent/Late; saving the same date again updates it. |

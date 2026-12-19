@@ -13,7 +13,6 @@ from main.models import (
     Attendance,
     ClassSchedule,
     Course,
-    CourseOffering,
     Enrollment,
     Exam,
     PasswordOTP,
@@ -177,21 +176,10 @@ class Command(BaseCommand):
                     course.prerequisite_course = courses[prerequisite_code]
                     course.save(update_fields=["prerequisite_course"])
 
-            # Students without an academic year become Year 1, and every demo
-            # course is opened to each year that has students, so course
-            # registration works out of the box.
+            # Students without an academic year become Year 1.
             User.objects.filter(
                 role=User.Role.STUDENT, academic_year__isnull=True
             ).update(academic_year=1)
-            for year in set(
-                User.objects.filter(role=User.Role.STUDENT).values_list(
-                    "academic_year", flat=True
-                )
-            ):
-                for course in courses.values():
-                    CourseOffering.objects.get_or_create(
-                        course=course, academic_year=year
-                    )
 
             for index, (code, _, _, _) in enumerate(COURSE_DATA):
                 course = courses[code]

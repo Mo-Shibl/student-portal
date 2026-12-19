@@ -12,7 +12,6 @@ from .models import (
     Attendance,
     ClassSchedule,
     Course,
-    CourseOffering,
     Enrollment,
     Exam,
     User,
@@ -112,9 +111,10 @@ class CourseForm(forms.ModelForm):
         self.fields["prerequisite_course"].queryset = queryset
         self._meeting = None
         self._exam = None
-        if self.instance.pk and not self.is_bound:
+        if self.instance.pk:
             self._meeting = self.instance.class_schedules.order_by("weekday", "start_time").first()
             self._exam = self.instance.exams.order_by("exam_date", "exam_time").first()
+        if self.instance.pk and not self.is_bound:
             if self._meeting:
                 self.initial.update(
                     weekday=self._meeting.weekday,
@@ -188,8 +188,11 @@ class CourseForm(forms.ModelForm):
                 "Complete the weekday, start time, end time and room for the weekly "
                 "meeting, or leave all of them empty."
             )
-        if all(provided) and cleaned["start_time"] >= cleaned["end_time"]:
-            self.add_error("end_time", "The class must end after it starts.")
+        if all(provided):
+            if cleaned["start_time"] >= cleaned["end_time"]:
+                self.add_error("end_time", "The class must end after it starts.")
+            else:
+                self._check_meeting_clash(cleaned)
 
         exam_fields = ("exam_date", "exam_time", "exam_location")
         provided = [cleaned.get(name) not in (None, "") for name in exam_fields]
@@ -197,7 +200,52 @@ class CourseForm(forms.ModelForm):
             raise ValidationError(
                 "Complete the exam date, time and location, or leave all of them empty."
             )
+        if all(provided):
+            clash = (
+                Exam.objects.filter(
+                    exam_date=cleaned["exam_date"],
+                    exam_time=cleaned["exam_time"],
+                    location__iexact=cleaned["exam_location"].strip(),
+                )
+                .exclude(pk=self._exam.pk if self._exam else None)
+                .select_related("course")
+                .first()
+            )
+            if clash:
+                self.add_error(
+                    "exam_location",
+                    f"{clash.location} already hosts the {clash.course.course_code} exam at that time.",
+                )
         return cleaned
+
+    def _check_meeting_clash(self, cleaned):
+        """A room or an instructor cannot be in two classes at the same time."""
+        room = cleaned["location"].strip().lower()
+        instructor = (cleaned.get("instructor") or "").strip().lower()
+        overlapping = (
+            ClassSchedule.objects.filter(
+                weekday=cleaned["weekday"],
+                start_time__lt=cleaned["end_time"],
+                end_time__gt=cleaned["start_time"],
+            )
+            .exclude(pk=self._meeting.pk if self._meeting else None)
+            .select_related("course")
+        )
+        for other in overlapping:
+            if other.course_id == self.instance.pk:
+                continue
+            if other.location.lower() == room:
+                self.add_error(
+                    "location",
+                    f"Room {other.location} is already used by {other.course.course_code} at that time.",
+                )
+                break
+            if instructor and other.instructor.lower() == instructor:
+                self.add_error(
+                    "instructor",
+                    f"{other.instructor} already teaches {other.course.course_code} at that time.",
+                )
+                break
 
     @transaction.atomic
     def save(self, commit=True):
@@ -213,6 +261,8 @@ class CourseForm(forms.ModelForm):
             meeting.location = data["location"].strip()
             meeting.instructor = data.get("instructor", "").strip()
             meeting.save()
+        elif self._meeting is not None:
+            self._meeting.delete()  # fields were cleared: no weekly meeting any more
         if data.get("exam_date"):
             exam = course.exams.order_by("exam_date", "exam_time").first()
             if exam is None:
@@ -221,6 +271,8 @@ class CourseForm(forms.ModelForm):
             exam.exam_time = data["exam_time"]
             exam.location = data["exam_location"].strip()
             exam.save()
+        elif self._exam is not None:
+            self._exam.delete()  # fields were cleared: no exam any more
         return course
 
 
@@ -359,16 +411,9 @@ class StudentEnrollmentForm(forms.Form):
         ]
         locked_ids = [enrollment.course_id for enrollment in self.locked]
         self.fields["courses"].queryset = Course.objects.exclude(pk__in=locked_ids)
-        offered_ids = set(
-            CourseOffering.objects.filter(academic_year=student.academic_year)
-            .values_list("course_id", flat=True)
-        )
 
         def label(course):
-            text = f"{course.course_code} - {course.course_name} ({course.credit_hours} cr)"
-            if course.pk not in offered_ids:
-                text += " - not offered to this student's year"
-            return text
+            return f"{course.course_code} - {course.course_name} ({course.credit_hours} cr)"
 
         self.fields["courses"].label_from_instance = label
         self.existing = existing
@@ -396,6 +441,23 @@ class StudentEnrollmentForm(forms.Form):
                 )
             if course.active_enrollment_count() >= course.capacity:
                 raise ValidationError(f"{course.course_code} is full.")
+        # Same timetable rule students face: selected classes must not overlap.
+        meetings = [
+            (course, meeting)
+            for course in selected
+            for meeting in course.class_schedules.all()
+        ]
+        for index, (course, meeting) in enumerate(meetings):
+            for other_course, other in meetings[index + 1:]:
+                if (
+                    other_course.pk != course.pk
+                    and meeting.weekday == other.weekday
+                    and meeting.start_time < other.end_time
+                    and other.start_time < meeting.end_time
+                ):
+                    raise ValidationError(
+                        f"{course.course_code} meets at the same time as {other_course.course_code}."
+                    )
         return selected
 
     @transaction.atomic
@@ -443,124 +505,3 @@ class AttendanceForm(forms.Form):
         if value > timezone.localdate():
             raise ValidationError("Attendance cannot be recorded for a future date.")
         return value
-
-
-class OfferingsForm(forms.Form):
-    """Which courses are open for registration in one academic year."""
-
-    courses = forms.ModelMultipleChoiceField(
-        queryset=Course.objects.all(),
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-        label="Courses available to this year",
-    )
-
-    def __init__(self, academic_year, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.academic_year = academic_year
-        self.fields["courses"].label_from_instance = (
-            lambda course: f"{course.course_code} - {course.course_name} ({course.credit_hours} cr)"
-        )
-        if not self.is_bound:
-            self.initial["courses"] = list(
-                CourseOffering.objects.filter(academic_year=academic_year)
-                .values_list("course_id", flat=True)
-            )
-
-    @transaction.atomic
-    def save(self):
-        selected = {course.pk for course in self.cleaned_data["courses"]}
-        existing = set(
-            CourseOffering.objects.filter(academic_year=self.academic_year)
-            .values_list("course_id", flat=True)
-        )
-        CourseOffering.objects.filter(
-            academic_year=self.academic_year, course_id__in=existing - selected
-        ).delete()
-        CourseOffering.objects.bulk_create(
-            [
-                CourseOffering(course_id=course_id, academic_year=self.academic_year)
-                for course_id in selected - existing
-            ]
-        )
-        return len(selected)
-
-
-class ClassScheduleForm(forms.ModelForm):
-    class Meta:
-        model = ClassSchedule
-        fields = ["course", "weekday", "start_time", "end_time", "location", "instructor"]
-        widgets = {
-            "course": forms.Select(attrs=SELECT),
-            "weekday": forms.Select(attrs=SELECT),
-            "start_time": forms.TimeInput(attrs={**TEXT, "type": "time"}, format="%H:%M"),
-            "end_time": forms.TimeInput(attrs={**TEXT, "type": "time"}, format="%H:%M"),
-            "location": forms.TextInput(attrs=TEXT),
-            "instructor": forms.TextInput(attrs=TEXT),
-        }
-        labels = {"location": "Lecture room"}
-
-    def clean_location(self):
-        location = self.cleaned_data["location"].strip()
-        if not location:
-            raise ValidationError("A lecture room is required.")
-        return location
-
-    def clean(self):
-        cleaned = super().clean()
-        weekday = cleaned.get("weekday")
-        start, end = cleaned.get("start_time"), cleaned.get("end_time")
-        if start and end:
-            if start >= end:
-                self.add_error("end_time", "The class must end after it starts.")
-            elif weekday is not None:
-                overlapping = ClassSchedule.objects.filter(
-                    weekday=weekday, start_time__lt=end, end_time__gt=start
-                ).exclude(pk=self.instance.pk).select_related("course")
-                room = cleaned.get("location")
-                instructor = (cleaned.get("instructor") or "").strip()
-                for other in overlapping:
-                    if room and other.location.lower() == room.lower():
-                        raise ValidationError(
-                            f"Room {other.location} is already used by {other.course.course_code} at that time."
-                        )
-                    if instructor and other.instructor.lower() == instructor.lower():
-                        raise ValidationError(
-                            f"{other.instructor} already teaches {other.course.course_code} at that time."
-                        )
-        return cleaned
-
-    def clean_instructor(self):
-        return self.cleaned_data["instructor"].strip()
-
-
-class ExamForm(forms.ModelForm):
-    class Meta:
-        model = Exam
-        fields = ["course", "exam_date", "exam_time", "location"]
-        widgets = {
-            "course": forms.Select(attrs=SELECT),
-            "exam_date": forms.DateInput(attrs={**TEXT, "type": "date"}, format="%Y-%m-%d"),
-            "exam_time": forms.TimeInput(attrs={**TEXT, "type": "time"}, format="%H:%M"),
-            "location": forms.TextInput(attrs=TEXT),
-        }
-
-    def clean_location(self):
-        location = self.cleaned_data["location"].strip()
-        if not location:
-            raise ValidationError("An exam location is required.")
-        return location
-
-    def clean(self):
-        cleaned = super().clean()
-        course, date = cleaned.get("course"), cleaned.get("exam_date")
-        time, location = cleaned.get("exam_time"), cleaned.get("location")
-        if course and date and time and location:
-            clash = Exam.objects.filter(
-                exam_date=date, exam_time=time, location__iexact=location
-            ).exclude(pk=self.instance.pk).select_related("course").first()
-            if clash:
-                raise ValidationError(
-                    f"{clash.location} already hosts the {clash.course.course_code} exam at that time."
-                )
-        return cleaned

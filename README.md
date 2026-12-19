@@ -18,12 +18,13 @@ This is a development prototype, not a production deployment configuration.
   automatically calculated GPA. Only the profile picture can be changed by the
   student; name, phone, address and academic year are edited by an administrator.
   Student emails are generated from the student ID and cannot be edited.
-- **Course registration** - students register for and drop courses that an
-  administrator opened to their academic year (prerequisite, seat and
-  time-clash rules are enforced on the server).
-- **Administrator tools** - Course Availability (courses per academic year),
-  Class Timetable, Exam Schedule, plus the existing courses, students, grades,
-  attendance, announcements and requests pages.
+- **Course registration** - students register for and drop courses from the
+  course catalog (prerequisite, seat and time-clash rules are enforced on the
+  server).
+- **Administrator tools** - Manage Courses (each course is added or edited
+  together with its weekly class and exam, which students see on their
+  Course Registration, Schedule and Exam Schedule pages), plus students,
+  grades, attendance, announcements and requests pages.
 - **GPA** - calculated on every page load from enrollment grades
   (credit-hour weighted, 4.0 scale); never stored.
 - **OTP** - every one-time password is emailed to the user's registered
@@ -34,10 +35,11 @@ This is a development prototype, not a production deployment configuration.
 
 ```powershell
 pip install -r requirements.txt   # adds Pillow for profile pictures
-python manage.py migrate          # adds academic years, course availability, profile pictures
+python manage.py migrate          # adds academic years and profile pictures; removes course availability
 ```
 
-Migration `0005` sets existing students to **Year 1** and opens every course a
-student is already registered in to that student's year, so nothing breaks.
-Afterwards, set each student's real year under *Manage Student Accounts* and
-choose each year's courses under *Course Availability*.
+Migration `0005` sets existing students to **Year 1**. Migration `0006` removes
+the old course-availability table (`course_offerings`): every course in the
+catalog is now open to every student, so existing registrations are unaffected.
+Existing class meetings and exams are kept and now appear under *Manage Courses*.
+Set each student's real year under *Manage Student Accounts*.

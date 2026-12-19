@@ -20,24 +20,17 @@ from django.views.decorators.http import require_POST
 from .forms import (
     AnnouncementForm,
     AttendanceForm,
-    ClassScheduleForm,
     CourseForm,
-    ExamForm,
     GradeForm,
-    OfferingsForm,
     StudentCreateForm,
     StudentEditForm,
     StudentEnrollmentForm,
 )
 from .models import (
-    ACADEMIC_YEAR_CHOICES,
     Announcement,
     Attendance,
-    ClassSchedule,
     Course,
-    CourseOffering,
     Enrollment,
-    Exam,
     StudentRequest,
     User,
 )
@@ -214,7 +207,7 @@ def admin_announcement_delete(request, user, announcement_id):
 @administrator_required
 def admin_courses(request, user):
     courses = Course.objects.select_related("prerequisite_course").prefetch_related(
-        "offerings"
+        "class_schedules", "exams"
     ).annotate(
         seats_used=Count(
             "enrollments",
@@ -230,7 +223,11 @@ def admin_course_add(request, user):
         form = CourseForm(request.POST)
         if form.is_valid():
             course = form.save()
-            messages.success(request, f"Course {course.course_code} was added.")
+            messages.success(
+                request,
+                f"Course {course.course_code} was added. Students can now see it, with its "
+                "class time and exam, on their side.",
+            )
             return redirect("admin_courses")
     else:
         form = CourseForm()
@@ -248,7 +245,11 @@ def admin_course_edit(request, user, course_id):
         form = CourseForm(request.POST, instance=Course.objects.get(pk=course.pk))
         if form.is_valid():
             course = form.save()
-            messages.success(request, f"Course {course.course_code} was updated.")
+            messages.success(
+                request,
+                f"Course {course.course_code} was updated. Students see the new details, "
+                "class time and exam on their next page load.",
+            )
             return redirect("admin_courses")
     else:
         form = CourseForm(instance=course)
@@ -470,166 +471,3 @@ def admin_attendance(request, user):
         {"enrollment": enrollment, "form": form, "records": records, "counts": counts}
     )
     return render(request, "main/admin_attendance.html", context)
-
-
-# --------------------------------------------------------------------------
-# Course availability per academic year
-# --------------------------------------------------------------------------
-
-@administrator_required
-def admin_offerings(request, user):
-    year_param = request.GET.get("year", request.POST.get("year", ""))
-    valid_years = [year for year, _ in ACADEMIC_YEAR_CHOICES]
-    year = int(year_param) if year_param.isdigit() and int(year_param) in valid_years else None
-
-    form = None
-    if year is not None:
-        if request.method == "POST":
-            form = OfferingsForm(year, request.POST)
-            if form.is_valid():
-                count = form.save()
-                messages.success(
-                    request,
-                    f"Year {year} now has {count} available course(s). "
-                    "Students in that year see the change immediately.",
-                )
-                return redirect(f"{reverse('admin_offerings')}?year={year}")
-        else:
-            form = OfferingsForm(year)
-
-    counts = {
-        row["academic_year"]: row["total"]
-        for row in CourseOffering.objects.values("academic_year").annotate(total=Count("pk"))
-    }
-    years = [
-        {"number": number, "label": label, "count": counts.get(number, 0)}
-        for number, label in ACADEMIC_YEAR_CHOICES
-    ]
-    return render(
-        request,
-        "main/admin_offerings.html",
-        {"user": user, "years": years, "year": year, "form": form},
-    )
-
-
-# --------------------------------------------------------------------------
-# Class timetable
-# --------------------------------------------------------------------------
-
-@administrator_required
-def admin_timetable(request, user):
-    query = request.GET.get("q", "").strip()
-    meetings = ClassSchedule.objects.select_related("course")
-    if query:
-        meetings = meetings.filter(
-            Q(course__course_code__icontains=query)
-            | Q(course__course_name__icontains=query)
-            | Q(instructor__icontains=query)
-            | Q(location__icontains=query)
-        )
-    return render(
-        request,
-        "main/admin_timetable.html",
-        {"user": user, "meetings": meetings, "query": query},
-    )
-
-
-@administrator_required
-def admin_timetable_edit(request, user, schedule_id=None):
-    meeting = get_object_or_404(ClassSchedule, pk=schedule_id) if schedule_id else None
-    if request.method == "POST":
-        form = ClassScheduleForm(request.POST, instance=meeting)
-        if form.is_valid():
-            saved = form.save()
-            messages.success(
-                request,
-                f"The {saved.course.course_code} class was "
-                f"{'updated' if meeting else 'added'} on the timetable. "
-                "Registered students see it on their Schedule page.",
-            )
-            return redirect("admin_timetable")
-    else:
-        form = ClassScheduleForm(instance=meeting)
-    return render(
-        request,
-        "main/admin_timetable_form.html",
-        {"user": user, "form": form, "meeting": meeting},
-    )
-
-
-@administrator_required
-def admin_timetable_delete(request, user, schedule_id):
-    meeting = get_object_or_404(ClassSchedule.objects.select_related("course"), pk=schedule_id)
-    if request.method == "POST":
-        meeting.delete()
-        messages.success(request, "The class was removed from the timetable.")
-        return redirect("admin_timetable")
-    return render(
-        request,
-        "main/admin_confirm_delete.html",
-        {
-            "user": user,
-            "page_name": "Delete Class",
-            "heading": "Remove this class from the timetable?",
-            "object_label": f"{meeting.course.course_code} - {meeting.get_weekday_display()} "
-                            f"{meeting.start_time:%H:%M}-{meeting.end_time:%H:%M}",
-            "warning": "Students will no longer see it on their Schedule page.",
-            "cancel_url": "admin_timetable",
-        },
-    )
-
-
-# --------------------------------------------------------------------------
-# Exam schedule
-# --------------------------------------------------------------------------
-
-@administrator_required
-def admin_exams(request, user):
-    return render(
-        request,
-        "main/admin_exams.html",
-        {"user": user, "exams": Exam.objects.select_related("course")},
-    )
-
-
-@administrator_required
-def admin_exam_edit(request, user, exam_id=None):
-    exam = get_object_or_404(Exam, pk=exam_id) if exam_id else None
-    if request.method == "POST":
-        form = ExamForm(request.POST, instance=exam)
-        if form.is_valid():
-            saved = form.save()
-            messages.success(
-                request,
-                f"The {saved.course.course_code} exam was {'updated' if exam else 'added'}. "
-                "Registered students see it on their Exam Schedule page.",
-            )
-            return redirect("admin_exams")
-    else:
-        form = ExamForm(instance=exam)
-    return render(
-        request,
-        "main/admin_exam_form.html",
-        {"user": user, "form": form, "exam": exam},
-    )
-
-
-@administrator_required
-def admin_exam_delete(request, user, exam_id):
-    exam = get_object_or_404(Exam.objects.select_related("course"), pk=exam_id)
-    if request.method == "POST":
-        exam.delete()
-        messages.success(request, "The exam was removed from the schedule.")
-        return redirect("admin_exams")
-    return render(
-        request,
-        "main/admin_confirm_delete.html",
-        {
-            "user": user,
-            "page_name": "Delete Exam",
-            "heading": "Remove this exam?",
-            "object_label": f"{exam.course.course_code} - {exam.exam_date:%b %d, %Y}",
-            "warning": "Students will no longer see it on their Exam Schedule page.",
-            "cancel_url": "admin_exams",
-        },
-    )

@@ -91,7 +91,7 @@ class User(models.Model):
         null=True,
         blank=True,
         choices=ACADEMIC_YEAR_CHOICES,
-        help_text="Students only. Decides which courses the student can register for.",
+        help_text="Students only.",
     )
     profile_picture = models.ImageField(
         upload_to=profile_picture_path,
@@ -201,44 +201,12 @@ class Course(models.Model):
             ),
         ]
 
-    def offered_years(self):
-        return sorted(offering.academic_year for offering in self.offerings.all())
-
     def active_enrollment_count(self):
         """Seats in use: every enrollment that has not been dropped."""
         return self.enrollments.exclude(status=Enrollment.Status.DROPPED).count()
 
     def __str__(self):
         return f"{self.course_code} - {self.course_name}"
-
-
-class CourseOffering(models.Model):
-    """A course that is open for registration to one academic year."""
-
-    offering_id = models.AutoField(primary_key=True)
-    course = models.ForeignKey(
-        Course,
-        on_delete=models.CASCADE,
-        related_name="offerings",
-    )
-    academic_year = models.PositiveSmallIntegerField(choices=ACADEMIC_YEAR_CHOICES)
-
-    class Meta:
-        db_table = "course_offerings"
-        ordering = ["academic_year", "course__course_code"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["course", "academic_year"],
-                name="course_offering_unique",
-            ),
-            models.CheckConstraint(
-                condition=Q(academic_year__gte=1, academic_year__lte=MAX_ACADEMIC_YEAR),
-                name="course_offering_year_valid",
-            ),
-        ]
-
-    def __str__(self):
-        return f"{self.course.course_code} offered to year {self.academic_year}"
 
 
 class ClassSchedule(models.Model):

@@ -7,7 +7,7 @@
   <div class="page-head">
     <p class="page-eyebrow">Student services</p>
     <h1 class="page-title">Course Registration</h1>
-    <p class="page-desc">{% if user.academic_year %}Courses available for Year {{ user.academic_year }}. Registered courses appear on your Schedule and Exam Schedule.{% else %}Your academic year has not been set yet. Please contact the administration.{% endif %}</p>
+    <p class="page-desc">Courses offered by the university. Registered courses appear on your Schedule and Exam Schedule.</p>
   </div>
   <section class="table-card" aria-label="Available courses">
     <div class="table-wrap">
@@ -20,7 +20,7 @@
               <td class="table__cell">{{ item.course.course_name }}</td>
               <td class="table__cell">{{ item.course.credit_hours }}</td>
               <td class="table__cell">{% if item.course.prerequisite_course %}{{ item.course.prerequisite_course.course_code }}{% else %}None{% endif %}</td>
-              <td class="table__cell">{% for m in item.meetings %}{{ m.get_weekday_display|slice:":3" }} {{ m.start_time|time:"g:i A" }}–{{ m.end_time|time:"g:i A" }}{% if not forloop.last %}<br>{% endif %}{% empty %}To be announced{% endfor %}</td>
+              <td class="table__cell">{% for m in item.meetings %}{{ m.get_weekday_display|slice:":3" }} {{ m.start_time|time:"g:i A" }}–{{ m.end_time|time:"g:i A" }}, {{ m.location }}{% if not forloop.last %}<br>{% endif %}{% empty %}To be announced{% endfor %}</td>
               <td class="table__cell">{{ item.seats_left }} / {{ item.course.capacity }}</td>
               <td class="table__cell">{% if item.status == "Registered" %}<span class="badge badge--approved">Registered</span>{% elif item.status == "Passed" %}<span class="badge badge--pass">Passed</span>{% elif item.status == "Failed" %}<span class="badge badge--rejected">Failed</span>{% else %}Not registered{% endif %}</td>
               <td class="table__cell">
@@ -32,7 +32,7 @@
               </td>
             </tr>
           {% empty %}
-            <tr><td class="table__cell" colspan="8">No courses are open for registration for your academic year yet.</td></tr>
+            <tr><td class="table__cell" colspan="8">No courses have been added yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

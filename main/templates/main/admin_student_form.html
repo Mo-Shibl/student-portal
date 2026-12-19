@@ -14,7 +14,7 @@
     <form class="form" method="post">
       {% csrf_token %}
       <input type="hidden" name="action" value="info">
-      <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title">Student information</h2><p class="panel__desc">Name and phone can only be changed here. The academic year decides which courses the student can register for.</p></div></div>
+      <div class="panel__head"><span class="panel__number">01</span><div><h2 class="panel__title">Student information</h2><p class="panel__desc">Name and phone can only be changed here.</p></div></div>
       <div class="panel__body">
         {% if form.non_field_errors %}<p class="form__error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
         {% if not student %}<div class="form__group"><label class="form__label" for="{{ form.user_id.id_for_label }}">Student ID</label>{{ form.user_id }}{% for e in form.user_id.errors %}<p class="form__error">{{ e }}</p>{% endfor %}</div>{% endif %}

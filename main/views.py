@@ -23,7 +23,7 @@ from .models import (
     User,
 )
 from .forms import ProfilePictureForm
-from .services import RegistrationError, courses_for_year, drop_course, register_student
+from .services import RegistrationError, drop_course, register_student
 from .services import calculate_gpa as _calculate_gpa
 from .services import graded_enrollments as _graded_enrollments
 from .services import gpa_points as _gpa_points  # noqa: F401  (kept for compatibility)
@@ -245,12 +245,11 @@ def password_change_request(request):
 
 
 def authenticated_password_change(request):
-    role = request.session.get("portal_role")
-    if role not in (User.Role.STUDENT, User.Role.ADMINISTRATOR):
-        return redirect("student_login")
-    user = _session_user(request, role)
+    if request.session.get("portal_role") == User.Role.ADMINISTRATOR:
+        return redirect("administrator_home")  # administrators have no change-password page
+    user = _session_user(request, User.Role.STUDENT)
     if user is None:
-        return redirect("student_login" if role == User.Role.STUDENT else "administrator_login")
+        return redirect("student_login")
     if request.method == "POST":
         request.session.pop("pending_password_reset_user_id", None)
         request.session.pop("verified_password_reset_user_id", None)
@@ -580,8 +579,7 @@ def student_courses(request):
     }
     available = []
     for course in (
-        courses_for_year(user.academic_year)
-        .select_related("prerequisite_course")
+        Course.objects.select_related("prerequisite_course")
         .prefetch_related("class_schedules")
     ):
         enrollment = enrollments.get(course.pk)

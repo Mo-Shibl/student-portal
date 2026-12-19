@@ -75,13 +75,6 @@ class RegistrationError(Exception):
     """A registration or drop request that the rules do not allow."""
 
 
-def courses_for_year(academic_year):
-    """Courses an administrator has opened to the given academic year."""
-    if academic_year is None:
-        return Course.objects.none()
-    return Course.objects.filter(offerings__academic_year=academic_year).distinct()
-
-
 def _meetings_overlap(first, second):
     return (
         first.weekday == second.weekday
@@ -107,24 +100,16 @@ def _timetable_conflict(student, course):
 
 @transaction.atomic
 def register_student(student, course_id):
-    """Register ``student`` for a course open to their academic year.
+    """Register ``student`` for a course of the catalog.
 
-    Enforces, on the server: the course is offered to the student's year, it
-    is not already registered/completed, the prerequisite was passed, a seat
-    is free and the class does not clash with an already registered class.
+    Enforces, on the server: the course exists, it is not already
+    registered/completed, the prerequisite was passed, a seat is free and the
+    class does not clash with an already registered class.
     """
-    if student.academic_year is None:
-        raise RegistrationError(
-            "Your academic year has not been set yet. Please contact the administration."
-        )
     # Lock the course row so two students cannot take the last seat together.
-    course = (
-        Course.objects.select_for_update()
-        .filter(pk=course_id, offerings__academic_year=student.academic_year)
-        .first()
-    )
+    course = Course.objects.select_for_update().filter(pk=course_id).first()
     if course is None:
-        raise RegistrationError("That course is not available for your academic year.")
+        raise RegistrationError("That course does not exist.")
 
     current = Enrollment.objects.filter(student=student, course=course).first()
     if current is not None:
